@@ -61,7 +61,8 @@ public class PaymentService {
                 .toList();
     }
 
-    // Create Payment and Complete Dining Session
+    // Create Payment
+    // Payment completion does NOT release the dining table
     @Transactional
     public Payment createPayment(Long sessionId, String paymentMethod) {
 
@@ -154,16 +155,9 @@ public class PaymentService {
         payment.setPaymentStatus("COMPLETED");
         payment.setPaidAt(now);
 
-        Payment savedPayment =
-                paymentRepository.saveAndFlush(payment);
-
-        // 11. Complete Dining Session
-        diningSession.setStatus(DiningSessionStatus.COMPLETED);
-        diningSession.setEndedAt(now);
-
-        // 12. Make Dining Table Available
-        diningTable.setStatus("AVAILABLE");
-
-        return savedPayment;
+        // 11. Save Payment
+        // DiningSession remains ACTIVE
+        // DiningTable remains OCCUPIED
+        return paymentRepository.saveAndFlush(payment);
     }
 }

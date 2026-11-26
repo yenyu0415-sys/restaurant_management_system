@@ -69,12 +69,14 @@ class PaymentServiceTest {
         assertEquals("CASH", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
 
+        // Payment is completed, but dining session remains active.
         assertEquals(
-                DiningSessionStatus.COMPLETED,
+                DiningSessionStatus.ACTIVE,
                 session.getStatus()
         );
 
-        assertNotNull(session.getEndedAt());
+        // Session must not end automatically after payment.
+        assertNull(session.getEndedAt());
 
         verify(paymentRepository, times(1))
                 .saveAndFlush(any(Payment.class));

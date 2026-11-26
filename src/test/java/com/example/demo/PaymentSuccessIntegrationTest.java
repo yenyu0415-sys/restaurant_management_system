@@ -133,12 +133,14 @@ class PaymentSuccessIntegrationTest {
                         savedSession.getSessionId()
                 ).orElseThrow();
 
+        // 결제 후에도 세션은 ACTIVE 상태 유지
         assertEquals(
-                DiningSessionStatus.COMPLETED,
+                DiningSessionStatus.ACTIVE,
                 foundSession.getStatus()
         );
 
-        assertNotNull(foundSession.getEndedAt());
+        // 직원이 직접 퇴장 처리를 하기 전에는 종료 시간이 없어야 함
+        assertNull(foundSession.getEndedAt());
 
         // 10. DiningTable 검증
         DiningTable foundTable =
@@ -146,7 +148,8 @@ class PaymentSuccessIntegrationTest {
                         savedTable.getTableId()
                 ).orElseThrow();
 
-        assertEquals("AVAILABLE", foundTable.getStatus());
+        // 결제 후에도 테이블은 OCCUPIED 상태 유지
+        assertEquals("OCCUPIED", foundTable.getStatus());
 
         // 11. Payment DB 저장 확인
         assertTrue(

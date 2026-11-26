@@ -1,3 +1,4 @@
+
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
@@ -15,6 +16,9 @@ public class DiningSession {
     @Column(name = "table_id", nullable = false)
     private Long tableId;
 
+    @Column(name = "guest_count")
+    private Integer guestCount;
+
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
@@ -27,8 +31,6 @@ public class DiningSession {
 
     public DiningSession() {
     }
-
-    // Getters and Setters
 
     public Long getSessionId() {
         return sessionId;
@@ -44,6 +46,18 @@ public class DiningSession {
 
     public void setTableId(Long tableId) {
         this.tableId = tableId;
+    }
+
+    public Integer getGuestCount() {
+        return guestCount;
+    }
+
+    public void setGuestCount(Integer guestCount) {
+        this.guestCount = guestCount;
+    }
+
+    public LocalDateTime getStartedAt() {
+        return startedAt;
     }
 
     public void setStartedAt(LocalDateTime startedAt) {

@@ -7,6 +7,7 @@ import com.example.demo.entity.DiningTable;
 
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
+import com.example.demo.repository.PaymentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,22 +20,25 @@ public class DiningSessionService {
 
     private final DiningSessionRepository diningSessionRepository;
     private final DiningTableRepository diningTableRepository;
+    private final PaymentRepository paymentRepository;
 
-    // Repository 생성자 주입
+    // Constructor Injection
     public DiningSessionService(
             DiningSessionRepository diningSessionRepository,
-            DiningTableRepository diningTableRepository) {
+            DiningTableRepository diningTableRepository,
+            PaymentRepository paymentRepository) {
 
         this.diningSessionRepository = diningSessionRepository;
         this.diningTableRepository = diningTableRepository;
+        this.paymentRepository = paymentRepository;
     }
 
-    // 전체 식사 세션 조회
+    // Get all dining sessions
     public List<DiningSession> getAllSessions() {
         return diningSessionRepository.findAll();
     }
 
-    // ID로 식사 세션 조회
+    // Get dining session by ID
     public DiningSession getSessionById(Long id) {
         return diningSessionRepository.findById(id)
                 .orElseThrow(() ->
@@ -42,14 +46,13 @@ public class DiningSessionService {
                                 "Dining session not found: " + id));
     }
 
-    // 테이블 ID로 현재 활성 세션 조회
+    // Get active session by table ID
     public DiningSession getActiveSessionByTableId(Long tableId) {
 
         return diningSessionRepository
                 .findByTableIdAndStatus(
                         tableId,
-                        DiningSessionStatus.ACTIVE
-                )
+                        DiningSessionStatus.ACTIVE)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "No active session found for table: " + tableId
@@ -57,22 +60,34 @@ public class DiningSessionService {
                 );
     }
 
-    // 식사 세션 시작
+    // Start dining session
     @Transactional
-    public DiningSession startSession(Long tableId) {
+    public DiningSession startSession(Long tableId, Integer guestCount) {
 
-        // 테이블 조회
+        // Validate guest count
+        if (guestCount == null || guestCount <= 0) {
+            throw new IllegalArgumentException(
+                    "Guest count must be greater than zero");
+        }
+
+        // Find table
         DiningTable table = diningTableRepository.findById(tableId)
                 .orElseThrow(() ->
                         new RuntimeException("Table not found: " + tableId));
 
-        // 테이블 상태 확인
+        // Check table availability
         if (!"AVAILABLE".equals(table.getStatus())) {
             throw new IllegalArgumentException(
                     "Table is not available");
         }
 
-        // 활성 세션 중복 확인
+        // Check table capacity
+        if (guestCount > table.getCapacity()) {
+            throw new IllegalArgumentException(
+                    "Guest count exceeds table capacity");
+        }
+
+        // Check existing active session
         boolean hasActiveSession =
                 diningSessionRepository.findAll().stream()
                         .anyMatch(session ->
@@ -85,45 +100,61 @@ public class DiningSessionService {
                     "Table already has an active session");
         }
 
-        // 새 세션 생성
+        // Create new dining session
         DiningSession session = new DiningSession();
+
         session.setTableId(tableId);
+        session.setGuestCount(guestCount);
         session.setStartedAt(LocalDateTime.now());
         session.setStatus(DiningSessionStatus.ACTIVE);
 
         DiningSession savedSession =
                 diningSessionRepository.save(session);
 
-        // 테이블 상태 변경
+        // Update table status
         table.setStatus("OCCUPIED");
         diningTableRepository.save(table);
 
         return savedSession;
     }
 
-    // 식사 세션 종료
+    // Backward compatibility with the previous method
+    public DiningSession startSession(Long tableId) {
+        return startSession(tableId, 1);
+    }
+
+    // End dining session - Staff checkout
     @Transactional
     public DiningSession endSession(Long id) {
 
         DiningSession session = getSessionById(id);
 
-        // 활성 세션 확인
+        // Check active session
         if (session.getStatus() != DiningSessionStatus.ACTIVE) {
             throw new IllegalArgumentException(
                     "Dining session is not active");
         }
 
-        // 테이블 조회
+        // Check whether payment has been completed
+        boolean paymentCompleted =
+                paymentRepository.existsByDiningSession(session);
+
+        if (!paymentCompleted) {
+            throw new IllegalArgumentException(
+                    "Payment must be completed before checkout");
+        }
+
+        // Find table
         DiningTable table =
                 diningTableRepository.findById(session.getTableId())
                         .orElseThrow(() ->
                                 new RuntimeException("Table not found"));
 
-        // 세션 종료
+        // End session
         session.setEndedAt(LocalDateTime.now());
         session.setStatus(DiningSessionStatus.COMPLETED);
 
-        // 테이블 상태 변경
+        // Update table status
         table.setStatus("AVAILABLE");
 
         diningTableRepository.save(table);

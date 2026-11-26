@@ -19,19 +19,19 @@ public class DiningSessionController {
         this.diningSessionService = diningSessionService;
     }
 
-    // 전체 식사 세션 조회
+    // Get all dining sessions
     @GetMapping
     public List<DiningSession> getAllSessions() {
         return diningSessionService.getAllSessions();
     }
 
-    // 특정 식사 세션 조회
+    // Get dining session by ID
     @GetMapping("/{id}")
     public DiningSession getSessionById(@PathVariable Long id) {
         return diningSessionService.getSessionById(id);
     }
 
-    // 테이블 ID로 현재 활성 세션 조회
+    // Get active session by table ID
     @GetMapping("/active/table/{tableId}")
     public DiningSession getActiveSessionByTableId(
             @PathVariable Long tableId) {
@@ -40,13 +40,19 @@ public class DiningSessionController {
                 .getActiveSessionByTableId(tableId);
     }
 
-    // 식사 세션 시작
+    // Start dining session with guest count
     @PostMapping("/start/{tableId}")
-    public DiningSession startSession(@PathVariable Long tableId) {
-        return diningSessionService.startSession(tableId);
+    public DiningSession startSession(
+            @PathVariable Long tableId,
+            @RequestParam(defaultValue = "1") Integer guestCount) {
+
+        return diningSessionService.startSession(
+                tableId,
+                guestCount
+        );
     }
 
-    // 식사 세션 종료
+    // End dining session
     @PatchMapping("/{id}/end")
     public DiningSession endSession(@PathVariable Long id) {
         return diningSessionService.endSession(id);

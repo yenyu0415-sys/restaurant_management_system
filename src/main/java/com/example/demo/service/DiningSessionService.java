@@ -9,6 +9,7 @@ import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
 import com.example.demo.repository.PaymentRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

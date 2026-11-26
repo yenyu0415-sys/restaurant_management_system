@@ -4,6 +4,7 @@ package com.example.demo;
 import com.example.demo.entity.*;
 import com.example.demo.repository.*;
 import com.example.demo.service.PaymentService;
+import com.example.demo.service.DiningSessionService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,9 @@ class PaymentSuccessIntegrationTest {
 
     @Autowired
     private PaymentService paymentService;
+
+    @Autowired
+    private DiningSessionService diningSessionService;
 
     @Autowired
     private DiningTableRepository diningTableRepository;
@@ -45,7 +49,7 @@ class PaymentSuccessIntegrationTest {
     private PaymentRepository paymentRepository;
 
     @Test
-    void shouldCompletePaymentSuccessfully() {
+    void shouldCompletePaymentAndCheckoutSuccessfully() {
 
         String uniqueId = UUID.randomUUID().toString();
 
@@ -92,8 +96,6 @@ class PaymentSuccessIntegrationTest {
 
         order.setDiningSession(savedSession);
         order.setEmployee(savedEmployee);
-
-        // 모든 주문 처리가 완료된 상태
         order.setStatus(OrderStatus.COMPLETED);
 
         Order savedOrder =
@@ -127,28 +129,25 @@ class PaymentSuccessIntegrationTest {
         assertEquals("CASH", payment.getPaymentMethod());
         assertEquals("COMPLETED", payment.getPaymentStatus());
 
-        // 9. DiningSession 검증
+        // 9. 결제 후 DiningSession 검증
         DiningSession foundSession =
                 diningSessionRepository.findById(
                         savedSession.getSessionId()
                 ).orElseThrow();
 
-        // 결제 후에도 세션은 ACTIVE 상태 유지
         assertEquals(
                 DiningSessionStatus.ACTIVE,
                 foundSession.getStatus()
         );
 
-        // 직원이 직접 퇴장 처리를 하기 전에는 종료 시간이 없어야 함
         assertNull(foundSession.getEndedAt());
 
-        // 10. DiningTable 검증
+        // 10. 결제 후 DiningTable 검증
         DiningTable foundTable =
                 diningTableRepository.findById(
                         savedTable.getTableId()
                 ).orElseThrow();
 
-        // 결제 후에도 테이블은 OCCUPIED 상태 유지
         assertEquals("OCCUPIED", foundTable.getStatus());
 
         // 11. Payment DB 저장 확인
@@ -156,7 +155,6 @@ class PaymentSuccessIntegrationTest {
                 paymentRepository.existsByDiningSession(savedSession)
         );
 
-        // 12. 실제 DB에서 Payment 재조회
         Payment foundPayment =
                 paymentRepository.findById(payment.getPaymentId())
                         .orElseThrow();
@@ -168,7 +166,32 @@ class PaymentSuccessIntegrationTest {
 
         assertEquals("CASH", foundPayment.getPaymentMethod());
         assertEquals("COMPLETED", foundPayment.getPaymentStatus());
-
         assertNotNull(foundPayment.getPaidAt());
+
+        // 12. 직원이 직접 퇴점 처리
+        diningSessionService.endSession(
+                savedSession.getSessionId()
+        );
+
+        // 13. 퇴점 후 DiningSession 검증
+        DiningSession completedSession =
+                diningSessionRepository.findById(
+                        savedSession.getSessionId()
+                ).orElseThrow();
+
+        assertEquals(
+                DiningSessionStatus.COMPLETED,
+                completedSession.getStatus()
+        );
+
+        assertNotNull(completedSession.getEndedAt());
+
+        // 14. 퇴점 후 DiningTable 검증
+        DiningTable availableTable =
+                diningTableRepository.findById(
+                        savedTable.getTableId()
+                ).orElseThrow();
+
+        assertEquals("AVAILABLE", availableTable.getStatus());
     }
 }

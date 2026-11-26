@@ -13,6 +13,7 @@ import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.EmployeeRepository;
 import com.example.demo.repository.MenuRepositoryJPA;
+import com.example.demo.repository.PaymentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,19 +32,22 @@ public class OrderService {
     private final DiningSessionRepository diningSessionRepository;
     private final EmployeeRepository employeeRepository;
     private final MenuRepositoryJPA menuRepositoryJPA;
+    private final PaymentRepository paymentRepository;
 
     public OrderService(
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
             DiningSessionRepository diningSessionRepository,
             EmployeeRepository employeeRepository,
-            MenuRepositoryJPA menuRepositoryJPA) {
+            MenuRepositoryJPA menuRepositoryJPA,
+            PaymentRepository paymentRepository) {
 
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.diningSessionRepository = diningSessionRepository;
         this.employeeRepository = employeeRepository;
         this.menuRepositoryJPA = menuRepositoryJPA;
+        this.paymentRepository = paymentRepository;
     }
 
     // Save Order
@@ -165,6 +169,16 @@ public class OrderService {
 
             throw new IllegalArgumentException(
                     "Dining session is not active");
+        }
+
+        // Check whether payment already exists
+        boolean paymentExists =
+                paymentRepository.existsByDiningSession(diningSession);
+
+        if (paymentExists) {
+
+            throw new IllegalArgumentException(
+                    "Payment already completed. Cannot create new orders.");
         }
 
         // Find Employee

@@ -16,6 +16,7 @@ import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.EmployeeRepository;
 import com.example.demo.repository.MenuRepositoryJPA;
+import com.example.demo.repository.PaymentRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -51,6 +54,9 @@ class OrderServiceTest {
 
     @Mock
     private MenuRepositoryJPA menuRepositoryJPA;
+
+    @Mock
+    private PaymentRepository paymentRepository;
 
     @InjectMocks
     private OrderService orderService;
@@ -140,7 +146,45 @@ class OrderServiceTest {
     }
 
 
-    // Test 5: Employee is inactive
+    // Test 5: Payment already completed
+    @Test
+    void createOrder_WhenPaymentAlreadyExists_ShouldThrowException() {
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setSessionId(1L);
+        request.setEmployeeId(1L);
+
+        OrderItemRequest item = new OrderItemRequest();
+        item.setMenuId(1L);
+        item.setQuantity(1);
+
+        request.setItems(List.of(item));
+
+        DiningSession diningSession = new DiningSession();
+        diningSession.setSessionId(1L);
+        diningSession.setStatus(DiningSessionStatus.ACTIVE);
+
+        when(diningSessionRepository.findById(1L))
+                .thenReturn(Optional.of(diningSession));
+
+        when(paymentRepository.existsByDiningSession(diningSession))
+                .thenReturn(true);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> orderService.createOrder(request)
+        );
+
+        assertEquals(
+                "Payment already completed. Cannot create new orders.",
+                exception.getMessage()
+        );
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+
+    // Test 6: Employee is inactive
     @Test
     void createOrder_WhenEmployeeIsInactive_ShouldThrowException() {
 
@@ -168,7 +212,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 6: Employee not found
+    // Test 7: Employee not found
     @Test
     void createOrder_WhenEmployeeNotFound_ShouldThrowException() {
 
@@ -193,7 +237,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 7: Negative quantity
+    // Test 8: Negative quantity
     @Test
     void createOrder_WhenQuantityIsNegative_ShouldThrowException() {
 
@@ -226,7 +270,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 8: Zero quantity
+    // Test 9: Zero quantity
     @Test
     void createOrder_WhenQuantityIsZero_ShouldThrowException() {
 
@@ -259,7 +303,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 9: Menu not found
+    // Test 10: Menu not found
     @Test
     void createOrder_WhenMenuNotFound_ShouldThrowException() {
 
@@ -295,7 +339,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 10: Menu is inactive
+    // Test 11: Menu is inactive
     @Test
     void createOrder_WhenMenuIsInactive_ShouldThrowException() {
 
@@ -339,7 +383,7 @@ class OrderServiceTest {
     // UPDATE ORDER STATUS TESTS
     // ==========================================
 
-    // Test 11: Null status
+    // Test 12: Null status
     @Test
     void updateOrderStatus_WhenStatusIsNull_ShouldThrowException() {
 
@@ -358,7 +402,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 12: PENDING -> PREPARING
+    // Test 13: PENDING -> PREPARING
     @Test
     void updateOrderStatus_WhenPending_ShouldChangeToPreparing() {
 
@@ -385,7 +429,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 13: PREPARING -> COMPLETED
+    // Test 14: PREPARING -> COMPLETED
     @Test
     void updateOrderStatus_WhenPreparing_ShouldChangeToCompleted() {
 
@@ -412,7 +456,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 14: Invalid status transition
+    // Test 15: Invalid status transition
     @Test
     void updateOrderStatus_WhenInvalidTransition_ShouldThrowException() {
 
@@ -434,7 +478,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 15: Order not found
+    // Test 16: Order not found
     @Test
     void updateOrderStatus_WhenOrderNotFound_ShouldThrowException() {
 
@@ -457,7 +501,7 @@ class OrderServiceTest {
     // CANCEL ORDER TESTS
     // ==========================================
 
-    // Test 16: Cancel PENDING order
+    // Test 17: Cancel PENDING order
     @Test
     void cancelOrder_WhenPending_ShouldChangeToCancelled() {
 
@@ -481,7 +525,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 17: Cancel PREPARING order
+    // Test 18: Cancel PREPARING order
     @Test
     void cancelOrder_WhenPreparing_ShouldChangeToCancelled() {
 
@@ -505,7 +549,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 18: Cannot cancel COMPLETED order
+    // Test 19: Cannot cancel COMPLETED order
     @Test
     void cancelOrder_WhenCompleted_ShouldThrowException() {
 
@@ -524,7 +568,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 19: Cannot cancel CANCELLED order again
+    // Test 20: Cannot cancel CANCELLED order again
     @Test
     void cancelOrder_WhenAlreadyCancelled_ShouldThrowException() {
 
@@ -543,7 +587,7 @@ class OrderServiceTest {
     }
 
 
-    // Test 20: Order not found when cancelling
+    // Test 21: Order not found when cancelling
     @Test
     void cancelOrder_WhenOrderNotFound_ShouldThrowException() {
 
@@ -563,7 +607,7 @@ class OrderServiceTest {
     // ADDITIONAL VALIDATION TEST
     // ==========================================
 
-    // Test 21: Null quantity
+    // Test 22: Null quantity
     @Test
     void createOrder_WhenQuantityIsNull_ShouldThrowException() {
 

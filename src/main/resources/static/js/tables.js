@@ -1,6 +1,6 @@
 
 /* =====================================================
-   TABLEPAY - TABLE MANAGEMENT
+   TABLE MANAGEMENT
    Traditional Chinese (Taiwan)
    FINAL VERSION - CSRF PROTECTED
 ===================================================== */
@@ -29,6 +29,8 @@ const refreshButton = document.getElementById("refreshButton");
 
 const tableSelect = document.getElementById("tableSelect");
 const guestCountInput = document.getElementById("guestCount");
+const guestCountDecreaseButton = document.getElementById("guestCountDecrease");
+const guestCountIncreaseButton = document.getElementById("guestCountIncrease");
 const startSessionButton = document.getElementById("startSessionButton");
 const startSessionForm = document.getElementById("startSessionForm");
 const capacityHint = document.getElementById("capacityHint");
@@ -46,6 +48,7 @@ let currentSessions = [];
 let currentOrders = [];
 let durationTimer = null;
 let isSubmitting = false;
+const MAX_GUEST_COUNT = 6;
 
 /* =====================================================
    4. CSRF TOKEN
@@ -477,15 +480,6 @@ function createTableIllustration() {
                      rx="15" ry="5"
                      fill="#E6A05A"/>
 
-            <path d="M60 42 L60 28"
-                  stroke="#658C4E" stroke-width="2"/>
-
-            <path d="M60 34 Q46 21 49 16 Q60 19 60 34"
-                  fill="#6E9C5A"/>
-
-            <path d="M60 32 Q74 19 77 24 Q75 34 60 38"
-                  fill="#82A95C"/>
-
             <circle cx="60" cy="44" r="3"
                     fill="#D3A74C"/>
         </svg>
@@ -764,15 +758,58 @@ function updateCapacityHint() {
 
         capacityHint.textContent = "請先選擇桌位。";
 
-        guestCountInput.removeAttribute("max");
+        guestCountInput.max = String(MAX_GUEST_COUNT);
+        updateGuestCountButtons();
 
         return;
     }
 
-    capacityHint.textContent =
-        `此桌位最多可容納 ${selectedTable.capacity} 人。`;
+    const maxGuestCount = Math.min(
+        MAX_GUEST_COUNT,
+        Number(selectedTable.capacity) || MAX_GUEST_COUNT
+    );
 
-    guestCountInput.max = selectedTable.capacity;
+    capacityHint.textContent =
+        `可選 1 至 ${maxGuestCount} 人（桌位容量 ${selectedTable.capacity} 人）。`;
+
+    guestCountInput.max = String(maxGuestCount);
+
+    if (Number(guestCountInput.value) > maxGuestCount) {
+        guestCountInput.value = String(maxGuestCount);
+    }
+
+    updateGuestCountButtons();
+}
+
+function updateGuestCountButtons() {
+
+    if (!guestCountInput) return;
+
+    const count = Number(guestCountInput.value) || 1;
+    const maxGuestCount = Number(guestCountInput.max) || MAX_GUEST_COUNT;
+
+    if (guestCountDecreaseButton) {
+        guestCountDecreaseButton.disabled = count <= 1;
+    }
+
+    if (guestCountIncreaseButton) {
+        guestCountIncreaseButton.disabled = count >= maxGuestCount;
+    }
+}
+
+function changeGuestCount(delta) {
+
+    if (!guestCountInput) return;
+
+    const currentCount = Number(guestCountInput.value);
+    const safeCount = Number.isInteger(currentCount) ? currentCount : 1;
+    const maxGuestCount = Number(guestCountInput.max) || MAX_GUEST_COUNT;
+
+    guestCountInput.value = String(
+        Math.max(1, Math.min(maxGuestCount, safeCount + delta))
+    );
+
+    updateGuestCountButtons();
 }
 
 /* =====================================================
@@ -1066,9 +1103,16 @@ async function startSession(event) {
         return;
     }
 
-    if (!Number.isInteger(guestCount) || guestCount <= 0) {
+    const maxGuestCount = Math.min(
+        MAX_GUEST_COUNT,
+        Number(selectedTable.capacity) || MAX_GUEST_COUNT
+    );
 
-        showMessage("用餐人數必須大於 0。", "error");
+    if (!Number.isInteger(guestCount) ||
+        guestCount < 1 ||
+        guestCount > maxGuestCount) {
+
+        showMessage(`此桌可選擇 1 至 ${maxGuestCount} 人。`, "error");
 
         guestCountInput.focus();
 
@@ -1272,6 +1316,36 @@ if (tableSelect) {
         updateCapacityHint
     );
 }
+
+if (guestCountDecreaseButton) {
+    guestCountDecreaseButton.addEventListener("click", () => {
+        changeGuestCount(-1);
+    });
+}
+
+if (guestCountIncreaseButton) {
+    guestCountIncreaseButton.addEventListener("click", () => {
+        changeGuestCount(1);
+    });
+}
+
+if (guestCountInput) {
+    guestCountInput.addEventListener("input", updateGuestCountButtons);
+    guestCountInput.addEventListener("change", () => {
+        const count = Number(guestCountInput.value);
+        const maxGuestCount = Number(guestCountInput.max) || MAX_GUEST_COUNT;
+
+        guestCountInput.value = String(
+            Number.isInteger(count)
+                ? Math.max(1, Math.min(maxGuestCount, count))
+                : 1
+        );
+
+        updateGuestCountButtons();
+    });
+}
+
+updateGuestCountButtons();
 
 /* =====================================================
    24. INITIALIZATION

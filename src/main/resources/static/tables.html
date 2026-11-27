@@ -7,7 +7,7 @@
     <title>桌位管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/tables.js?v=20" defer></script>
+    <script src="/js/tables.js?v=22" defer></script>
 
     <style>
         :root {
@@ -28,41 +28,6 @@
             padding: 24px 26px 45px;
         }
 
-        /* BRAND */
-
-        .tablepay-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 12px;
-            padding: 6px 10px 6px 7px;
-            border: 1px solid #F3D7C2;
-            border-radius: 999px;
-            background: #FFFFFF;
-        }
-
-        .tablepay-mark {
-            width: 27px;
-            height: 27px;
-            display: grid;
-            place-items: center;
-            border-radius: 8px;
-            background: var(--orange);
-            color: #FFFFFF;
-            font-size: 15px;
-            font-weight: 900;
-        }
-
-        .tablepay-name {
-            color: var(--navy);
-            font-size: 12px;
-            font-weight: 850;
-        }
-
-        .tablepay-name span {
-            color: var(--orange);
-        }
-
         /* HERO */
 
         .page-heading {
@@ -70,9 +35,9 @@
             align-items: center;
             justify-content: space-between;
             gap: 25px;
-            min-height: 165px;
+            min-height: 138px;
             margin-bottom: 23px;
-            padding: 23px 28px;
+            padding: 18px 24px;
             background: #FFFFFF;
             border: 1px solid #F0E6DE;
             border-left: 5px solid var(--orange);
@@ -107,8 +72,8 @@
         }
 
         .hero-table-illustration {
-            width: 125px;
-            height: 125px;
+            width: 96px;
+            height: 96px;
             flex-shrink: 0;
             display: grid;
             place-items: center;
@@ -117,8 +82,8 @@
         }
 
         .hero-table-illustration svg {
-            width: 100px;
-            height: 100px;
+            width: 78px;
+            height: 78px;
         }
 
         /* SUMMARY */
@@ -223,7 +188,7 @@
         .floor-table {
             position: relative;
             min-width: 0;
-            padding: 9px 7px;
+            padding: 7px 5px;
             text-align: center;
             border: 1px solid transparent;
             border-radius: 12px;
@@ -237,7 +202,7 @@
         }
 
         .table-art {
-            width: 96px;
+            width: 72px;
             max-width: 100%;
             aspect-ratio: 1;
             margin: 0 auto 5px;
@@ -411,7 +376,8 @@
         /* CHECK-IN PANEL */
 
         .operation-panel {
-            padding: 15px;
+            max-width: 760px;
+            padding: 12px;
             background: #FFFFFF;
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -419,9 +385,9 @@
 
         .operation-form {
             display: grid;
-            grid-template-columns: 1.5fr 1fr auto;
+            grid-template-columns: minmax(220px, 1.2fr) minmax(145px, .65fr) auto;
             align-items: end;
-            gap: 12px;
+            gap: 10px;
         }
 
         .form-group {
@@ -446,6 +412,51 @@
             background: #FFFFFF;
             color: var(--navy);
             font-size: 12px;
+        }
+
+        .guest-count-control {
+            display: grid;
+            grid-template-columns: 32px minmax(42px, 1fr) 32px;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .guest-count-control input {
+            min-width: 0;
+            padding: 6px 4px;
+            text-align: center;
+            font-weight: 700;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        .guest-count-control input::-webkit-inner-spin-button,
+        .guest-count-control input::-webkit-outer-spin-button {
+            margin: 0;
+            -webkit-appearance: none;
+        }
+
+        .guest-count-step {
+            width: 32px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #FFFAF5;
+            color: var(--navy);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .guest-count-step:hover:not(:disabled) {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        .guest-count-step:disabled {
+            opacity: .45;
+            cursor: not-allowed;
         }
 
         .capacity-hint {
@@ -768,13 +779,13 @@
             }
 
             .hero-table-illustration {
-                width: 82px;
-                height: 82px;
+                width: 70px;
+                height: 70px;
             }
 
             .hero-table-illustration svg {
-                width: 66px;
-                height: 66px;
+                width: 54px;
+                height: 54px;
             }
 
             .table-grid {
@@ -783,15 +794,23 @@
             }
 
             .table-art {
-                width: 85px;
+                width: 64px;
             }
 
             .operation-form {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .operation-form .form-group:first-child {
+                grid-column: 1 / -1;
+            }
+
+            .operation-form .form-group:nth-child(2) {
+                grid-column: 1;
             }
 
             .start-button {
-                grid-column: 1 / -1;
+                grid-column: 2;
             }
 
             .session-grid {
@@ -873,11 +892,6 @@
 
         <div class="page-heading-content">
 
-            <div class="tablepay-brand" aria-label="TablePay">
-                <span class="tablepay-mark">T</span>
-                <span class="tablepay-name">Table<span>Pay</span></span>
-            </div>
-
             <p class="page-kicker">RESTAURANT FLOOR PLAN</p>
 
             <h2>桌位管理</h2>
@@ -911,13 +925,6 @@
                       fill="#D88942"/>
                 <ellipse cx="60" cy="96" rx="14" ry="4"
                          fill="#D9914D"/>
-
-                <path d="M60 50V36"
-                      stroke="#658C4E" stroke-width="2"/>
-                <path d="M60 42Q46 29 48 24Q60 28 60 42"
-                      fill="#6E9C5A"/>
-                <path d="M60 40Q74 27 77 32Q75 42 60 46"
-                      fill="#82A95C"/>
 
                 <circle cx="60" cy="53" r="4" fill="#FFFFFF"/>
             </svg>
@@ -1019,11 +1026,25 @@
 
                 <div class="form-group">
                     <label for="guestCount">用餐人數</label>
-                    <input type="number"
-                           id="guestCount"
-                           min="1"
-                           value="1"
-                           required>
+                    <div class="guest-count-control">
+                        <button type="button"
+                                class="guest-count-step"
+                                id="guestCountDecrease"
+                                aria-label="減少用餐人數">−</button>
+                        <input type="number"
+                               id="guestCount"
+                               min="1"
+                               max="6"
+                               step="1"
+                               inputmode="numeric"
+                               value="1"
+                               aria-label="用餐人數，1 到 6 人"
+                               required>
+                        <button type="button"
+                                class="guest-count-step"
+                                id="guestCountIncrease"
+                                aria-label="增加用餐人數">+</button>
+                    </div>
                 </div>
 
                 <button type="submit"

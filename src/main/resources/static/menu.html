@@ -9,7 +9,7 @@
     <title>餐點管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/menu.js" defer></script>
+    <script src="/js/menu.js?v=3" defer></script>
 
     <style>
         /* ========================================
@@ -207,6 +207,68 @@
 
         .menu-table tbody tr:hover {
             background: #FFFAF5;
+        }
+
+        .menu-table td.actions {
+            white-space: nowrap;
+        }
+
+        .menu-status-control {
+            display: inline-flex;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        .menu-table .menu-status-switch {
+            appearance: none;
+            position: relative;
+            width: 42px;
+            height: 24px;
+            min-height: 24px;
+            margin: 0;
+            padding: 0;
+            border: 1px solid #D3D9E0;
+            border-radius: 999px;
+            background: #DDE2E8;
+            box-shadow: none;
+            cursor: pointer;
+            transition: background-color .2s ease, border-color .2s ease;
+        }
+
+        .menu-table .menu-status-switch::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(38, 53, 71, .2);
+            transition: transform .2s ease;
+        }
+
+        .menu-table .menu-status-switch:checked {
+            border-color: var(--primary-orange);
+            background: var(--primary-orange);
+        }
+
+        .menu-table .menu-status-switch:checked::before {
+            transform: translateX(18px);
+        }
+
+        .menu-table .menu-status-switch:focus-visible {
+            outline: 3px solid rgba(232, 117, 36, .25);
+            outline-offset: 2px;
+        }
+
+        .menu-table .menu-status-switch:disabled {
+            cursor: wait;
+            opacity: .6;
         }
 
         /* Price emphasis */

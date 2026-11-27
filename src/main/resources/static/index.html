@@ -191,29 +191,45 @@
            Workflow
            ========================================= */
 
-        .workflow-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .workflow-card {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-
-            padding: 14px;
-
+        .workflow-panel {
+            padding: 12px 16px;
             background: #FFFFFF;
             border: 1px solid var(--border-light);
+            border-left: 3px solid var(--primary-orange);
             border-radius: var(--radius-medium);
-
             box-shadow: var(--shadow);
         }
 
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 9px 16px;
+        }
+
+        .workflow-step + .workflow-step {
+            border-left: 1px solid var(--border-light);
+        }
+
+        .workflow-step-number {
+            color: var(--primary-orange);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .7px;
+        }
+
         .workflow-icon {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             flex-shrink: 0;
 
             display: flex;
@@ -226,12 +242,12 @@
             font-size: 19px;
         }
 
-        .workflow-card h3 {
+        .workflow-step h3 {
             margin: 0;
             font-size: 13px;
         }
 
-        .workflow-card p {
+        .workflow-step p {
             margin: 3px 0 0;
             font-size: 11px;
         }
@@ -311,13 +327,20 @@
                 grid-template-columns: 36px minmax(0, 1fr) auto 14px;
             }
 
-            .workflow-grid {
+            .workflow-steps {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .workflow-card {
-                padding: 11px;
-                gap: 8px;
+            .workflow-step {
+                padding: 11px 10px;
+            }
+
+            .workflow-step:nth-child(3) {
+                border-left: 0;
+            }
+
+            .workflow-step:nth-child(n + 3) {
+                border-top: 1px solid var(--border-light);
             }
         }
 
@@ -326,8 +349,17 @@
                 display: none;
             }
 
-            .workflow-grid {
+            .workflow-steps {
                 grid-template-columns: 1fr;
+            }
+
+            .workflow-step + .workflow-step,
+            .workflow-step:nth-child(3) {
+                border-left: 0;
+            }
+
+            .workflow-step:nth-child(n + 2) {
+                border-top: 1px solid var(--border-light);
             }
         }
     </style>
@@ -575,71 +607,35 @@
                 <p class="section-kicker">DAILY OPERATIONS</p>
                 <h2>餐廳日常作業流程</h2>
 
-                <p>
-                    從顧客點餐到完成付款，輕鬆管理每個環節
-                </p>
+                <p>員工 SOP 參考｜依序完成桌位、點餐、備餐與結帳</p>
             </div>
 
         </div>
 
 
-        <div class="workflow-grid">
-
-            <div class="workflow-card">
-
-                <div class="workflow-icon">
-                    🪑
-                </div>
-
-                <div>
-                    <h3>安排桌位</h3>
-                    <p>管理桌位使用狀態</p>
-                </div>
-
-            </div>
-
-
-            <div class="workflow-card">
-
-                <div class="workflow-icon">
-                    📝
-                </div>
-
-                <div>
-                    <h3>建立訂單</h3>
-                    <p>記錄顧客餐點需求</p>
-                </div>
-
-            </div>
-
-
-            <div class="workflow-card">
-
-                <div class="workflow-icon">
-                    👨‍🍳
-                </div>
-
-                <div>
-                    <h3>準備餐點</h3>
-                    <p>追蹤訂單處理進度</p>
-                </div>
-
-            </div>
-
-
-            <div class="workflow-card">
-
-                <div class="workflow-icon">
-                    💳
-                </div>
-
-                <div>
-                    <h3>完成付款</h3>
-                    <p>管理付款與結帳紀錄</p>
-                </div>
-
-            </div>
-
+        <div class="workflow-panel">
+            <ol class="workflow-steps" aria-label="員工日常作業順序">
+                <li class="workflow-step">
+                    <span class="workflow-step-number">01</span>
+                    <span class="workflow-icon" aria-hidden="true">🪑</span>
+                    <div><h3>安排桌位</h3><p>管理桌位使用狀態</p></div>
+                </li>
+                <li class="workflow-step">
+                    <span class="workflow-step-number">02</span>
+                    <span class="workflow-icon" aria-hidden="true">📝</span>
+                    <div><h3>建立訂單</h3><p>記錄顧客餐點需求</p></div>
+                </li>
+                <li class="workflow-step">
+                    <span class="workflow-step-number">03</span>
+                    <span class="workflow-icon" aria-hidden="true">👨‍🍳</span>
+                    <div><h3>準備餐點</h3><p>追蹤訂單處理進度</p></div>
+                </li>
+                <li class="workflow-step">
+                    <span class="workflow-step-number">04</span>
+                    <span class="workflow-icon" aria-hidden="true">💳</span>
+                    <div><h3>完成付款</h3><p>管理付款與結帳紀錄</p></div>
+                </li>
+            </ol>
         </div>
 
     </section>

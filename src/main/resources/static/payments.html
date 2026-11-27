@@ -822,10 +822,24 @@
 
                 try {
 
-                    const errorData = await response.json();
+                    const responseBody = await response.text();
+                    let errorData = {};
+                    try {
+                        errorData = JSON.parse(responseBody);
+                    } catch (parseError) {
+                        if (responseBody) {
+                            errorText = responseBody;
+                        }
+                    }
 
                     if (errorData.message) {
                         errorText = errorData.message;
+                    }
+
+                    if (errorText.startsWith('Unfinished orders exist')) {
+                        errorText = '此用餐時段還有未完成訂單，請先在訂單管理完成或取消後再付款。';
+                    } else if (errorText === 'Payment already exists') {
+                        errorText = '此用餐時段已經付款完成。';
                     }
 
                 } catch (error) {

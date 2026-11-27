@@ -50,6 +50,8 @@ class UnpaidBillServiceTest {
     @Mock
     private PaymentRepository paymentRepository;
 
+    private DiningTable diningTable;
+
     @InjectMocks
     private UnpaidBillService unpaidBillService;
 
@@ -78,6 +80,8 @@ class UnpaidBillServiceTest {
         );
 
         assertNotNull(session.getEndedAt());
+        assertEquals("AVAILABLE", diningTable.getStatus(),
+                "A registered unpaid bill must release the table for the next party");
 
         verify(unpaidBillRepository, times(1))
                 .saveAndFlush(any(UnpaidBill.class));
@@ -615,8 +619,8 @@ class UnpaidBillServiceTest {
 
         session.setTableId(1L);
 
-        DiningTable table = new DiningTable();
-        table.setStatus("OCCUPIED");
+        diningTable = new DiningTable("T01", 2);
+        diningTable.setStatus("OCCUPIED");
 
         when(orderItemRepository.calculateTotalAmount(
                 sessionId,
@@ -624,7 +628,7 @@ class UnpaidBillServiceTest {
         )).thenReturn(new BigDecimal("250.00"));
 
         when(diningTableRepository.findById(1L))
-                .thenReturn(Optional.of(table));
+                .thenReturn(Optional.of(diningTable));
 
         when(unpaidBillRepository.saveAndFlush(any(UnpaidBill.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));

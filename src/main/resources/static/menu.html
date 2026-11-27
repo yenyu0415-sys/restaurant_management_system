@@ -1,111 +1,706 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Menu Management</title>
+    <title>餐點管理｜餐廳管理系統</title>
 
-    <!-- Common CSS -->
-    <link rel="stylesheet" href="/css/style.css?v=5">
-
-    <!-- Menu JavaScript -->
+    <link rel="stylesheet" href="/css/style.css?v=10">
     <script src="/js/menu.js" defer></script>
+
+    <style>
+        /* ========================================
+           MENU PAGE DESIGN
+           ======================================== */
+
+        .menu-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .menu-hero-content {
+            flex: 1;
+        }
+
+        .menu-hero-visual {
+            width: 145px;
+            height: 145px;
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: var(--primary-orange-light);
+            border-radius: 50%;
+
+            font-size: 70px;
+        }
+
+        .section-kicker {
+            margin: 0 0 5px;
+            color: var(--primary-orange);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        /* Menu panels */
+
+        .menu-panel {
+            margin-bottom: 24px;
+            padding: 22px;
+
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-large);
+
+            box-shadow: var(--shadow);
+        }
+
+        .menu-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            margin-bottom: 20px;
+        }
+
+        .menu-panel-header h2 {
+            margin: 0 0 4px;
+            font-size: 19px;
+        }
+
+        .menu-panel-header p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .menu-section-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: var(--primary-orange-light);
+            border-radius: 11px;
+
+            font-size: 21px;
+        }
+
+        /* Form */
+
+        .menu-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .menu-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .menu-form input {
+            min-height: 42px;
+        }
+
+        .menu-form .primary-btn {
+            min-width: 140px;
+        }
+
+        /* Summary cards */
+
+        .menu-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+
+            margin-bottom: 22px;
+        }
+
+        .menu-summary-item {
+            position: relative;
+            overflow: hidden;
+
+            padding: 17px 19px;
+
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-orange);
+
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow);
+        }
+
+        .menu-summary-item span {
+            display: block;
+            margin-bottom: 7px;
+
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .menu-summary-item strong {
+            color: var(--header-navy);
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        /* Toolbar */
+
+        .menu-toolbar {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            align-items: end;
+            gap: 12px;
+
+            margin-bottom: 20px;
+            padding: 17px;
+
+            background: #FFFAF5;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-medium);
+        }
+
+        .menu-toolbar .form-group {
+            margin: 0;
+            min-width: 0;
+        }
+
+        .menu-toolbar label {
+            font-size: 12px;
+        }
+
+        .menu-toolbar input,
+        .menu-toolbar select {
+            min-height: 39px;
+        }
+
+        .menu-toolbar .secondary-btn {
+            min-height: 39px;
+            white-space: nowrap;
+        }
+
+        /* Menu table */
+
+        .menu-table {
+            min-width: 650px;
+        }
+
+        .menu-table th {
+            padding: 14px 16px;
+        }
+
+        .menu-table td {
+            padding: 14px 16px;
+        }
+
+        .menu-table tbody tr:hover {
+            background: #FFFAF5;
+        }
+
+        /* Price emphasis */
+
+        .menu-table td:nth-child(3) {
+            color: var(--primary-orange-dark);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Messages */
+
+        .message:not([hidden]) {
+            display: block;
+            margin-top: 15px;
+            padding: 12px 15px;
+
+            border-radius: var(--radius-small);
+            font-size: 13px;
+        }
+
+        /* Restaurant decoration */
+
+        .menu-footer-note {
+            margin-top: 22px;
+            padding: 15px 18px;
+
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-medium);
+
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .menu-footer-note strong {
+            color: var(--primary-orange);
+        }
+
+        /* Responsive */
+
+        @media (max-width: 900px) {
+
+            .menu-toolbar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .menu-form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .menu-hero-visual {
+                width: 95px;
+                height: 95px;
+                font-size: 47px;
+            }
+
+            .menu-summary {
+                gap: 9px;
+            }
+
+            .menu-summary-item {
+                padding: 13px 11px;
+            }
+
+            .menu-summary-item strong {
+                font-size: 22px;
+            }
+
+            .menu-form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .menu-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-panel {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+
+            .menu-hero-visual {
+                display: none;
+            }
+
+            .menu-summary-item strong {
+                font-size: 19px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- Header -->
-<header>
-    <h1>Restaurant Management System</h1>
-    <p>Staff Management Dashboard</p>
+<!-- ========================================
+     HEADER
+     ======================================== -->
 
-    <!-- Navigation -->
-    <nav>
-        <a href="/index.html">Dashboard</a>
-        <a href="/menu.html" class="active" aria-current="page">Menu</a>
-        <a href="/tables.html">Tables</a>
-        <a href="/orders.html">Orders</a>
-        <a href="/payments.html">Payments</a>
+<header>
+
+    <div class="header-brand">
+
+        <h1>餐廳管理系統</h1>
+
+        <p class="header-subtitle">
+            員工管理後台
+        </p>
+
+    </div>
+
+    <nav aria-label="主要導覽">
+
+        <a href="/index.html">
+            儀表板
+        </a>
+
+        <a href="/menu.html"
+           class="active"
+           aria-current="page">
+            餐點管理
+        </a>
+
+        <a href="/tables.html">
+            桌位管理
+        </a>
+
+        <a href="/orders.html">
+            訂單管理
+        </a>
+
+        <a href="/payments.html">
+            付款管理
+        </a>
+
     </nav>
+
 </header>
 
-<!-- Main Content -->
+
+<!-- ========================================
+     MAIN CONTENT
+     ======================================== -->
+
 <main>
 
-    <!-- Page Header -->
-    <section class="welcome-section">
-        <h2>Menu Management</h2>
-        <p>Manage restaurant menu items here.</p>
+    <!-- MENU HERO -->
+
+    <section class="welcome-section menu-hero">
+
+        <div class="menu-hero-content">
+
+            <p class="welcome-label">
+                RESTAURANT MANAGEMENT
+            </p>
+
+            <h2>餐點管理</h2>
+
+            <p class="welcome-description">
+                管理餐廳餐點資訊、價格與供應狀態，
+                打造更有效率的餐點管理流程。
+            </p>
+
+        </div>
+
+        <div class="menu-hero-visual"
+             aria-hidden="true">
+            🍜
+        </div>
+
     </section>
 
-    <!-- Menu Management -->
-    <section class="welcome-section">
 
-        <h2>Menu List</h2>
+    <!-- ========================================
+         ADD MENU
+         ======================================== -->
 
-        <!-- Add Menu Form -->
+    <section class="menu-panel menu-form-section">
+
+        <div class="menu-panel-header">
+
+            <div>
+                <p class="section-kicker">
+                    MENU MANAGEMENT
+                </p>
+
+                <h2>新增餐點</h2>
+
+                <p>
+                    輸入餐點資訊，建立新的餐點項目。
+                </p>
+            </div>
+
+            <div class="menu-section-icon"
+                 aria-hidden="true">
+                🍽️
+            </div>
+
+        </div>
+
+
         <form id="menuForm" class="menu-form">
 
-            <h3>Add New Menu</h3>
+            <div class="menu-form-grid">
 
-            <label for="menuName">Menu Name</label>
-            <input
-                    type="text"
-                    id="menuName"
-                    placeholder="Menu Name"
-                    maxlength="100"
-                    required
+                <div class="form-group">
+
+                    <label for="menuName">
+                        餐點名稱
+                    </label>
+
+                    <input
+                            type="text"
+                            id="menuName"
+                            placeholder="例如：Beef Noodle"
+                            maxlength="100"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="category">
+                        餐點分類
+                    </label>
+
+                    <input
+                            type="text"
+                            id="category"
+                            placeholder="例如：Noodle"
+                            maxlength="50"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="price">
+                        價格（NT$）
+                    </label>
+
+                    <input
+                            type="number"
+                            id="price"
+                            placeholder="請輸入餐點價格"
+                            min="1"
+                            step="1"
+                            required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button
+                    type="submit"
+                    id="addMenuButton"
+                    class="primary-btn"
             >
-
-            <label for="category">Category</label>
-            <input
-                    type="text"
-                    id="category"
-                    placeholder="Category"
-                    maxlength="50"
-                    required
-            >
-
-            <label for="price">Price</label>
-            <input
-                    type="number"
-                    id="price"
-                    placeholder="Price"
-                    min="1"
-                    step="1"
-                    required
-            >
-
-            <button type="submit">
-                Add Menu
+                + 新增餐點
             </button>
 
         </form>
 
-        <!-- Menu Table -->
-        <table>
 
-            <thead>
-            <tr>
-                <th scope="col">Menu Name</th>
-                <th scope="col">Category</th>
-                <th scope="col">Price</th>
-                <th scope="col">Status</th>
-                <th scope="col">Actions</th>
-            </tr>
-            </thead>
+        <p
+                id="menuFormMessage"
+                class="message"
+                role="status"
+                hidden
+        ></p>
 
-            <tbody id="menuTableBody">
-            <!-- Menu data loaded by menu.js -->
-            </tbody>
+    </section>
 
-        </table>
+
+    <!-- ========================================
+         MENU LIST
+         ======================================== -->
+
+    <section class="menu-panel">
+
+        <div class="menu-panel-header">
+
+            <div>
+                <p class="section-kicker">
+                    MENU CATALOG
+                </p>
+
+                <h2>餐點列表</h2>
+
+                <p>
+                    查看、搜尋及管理餐廳餐點。
+                </p>
+            </div>
+
+            <div class="menu-section-icon"
+                 aria-hidden="true">
+                📋
+            </div>
+
+        </div>
+
+
+        <!-- MENU SUMMARY -->
+
+        <div class="menu-summary">
+
+            <div class="menu-summary-item">
+
+                <span>餐點總數</span>
+
+                <strong id="menuTotalCount">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="menu-summary-item">
+
+                <span>啟用中</span>
+
+                <strong id="menuActiveCount">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="menu-summary-item">
+
+                <span>已停用</span>
+
+                <strong id="menuInactiveCount">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="menu-toolbar">
+
+            <div class="form-group">
+
+                <label for="menuSearch">
+                    搜尋餐點
+                </label>
+
+                <input
+                        type="search"
+                        id="menuSearch"
+                        placeholder="輸入餐點名稱..."
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="menuCategoryFilter">
+                    餐點分類
+                </label>
+
+                <select id="menuCategoryFilter">
+
+                    <option value="">
+                        所有分類
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="menuStatusFilter">
+                    供應狀態
+                </label>
+
+                <select id="menuStatusFilter">
+
+                    <option value="all">
+                        全部狀態
+                    </option>
+
+                    <option value="active">
+                        啟用中
+                    </option>
+
+                    <option value="inactive">
+                        已停用
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                    type="button"
+                    id="resetMenuFilters"
+                    class="secondary-btn"
+            >
+                清除篩選
+            </button>
+
+        </div>
+
+
+        <!-- MENU TABLE -->
+
+        <div class="table-container">
+
+            <table class="menu-table">
+
+                <thead>
+
+                <tr>
+                    <th scope="col">餐點名稱</th>
+                    <th scope="col">餐點分類</th>
+                    <th scope="col">價格（NT$）</th>
+                    <th scope="col">狀態</th>
+                    <th scope="col">操作</th>
+                </tr>
+
+                </thead>
+
+
+                <tbody id="menuTableBody">
+
+                <tr>
+                    <td colspan="5">
+                        載入中...
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <p
+                id="menuListMessage"
+                class="message"
+                role="status"
+                hidden
+        ></p>
+
+
+        <!-- FOOTNOTE -->
+
+        <div class="menu-footer-note">
+
+            <strong>管理小提醒：</strong>
+
+            請定期更新餐點價格與供應狀態，
+            確保顧客取得正確的餐點資訊。
+
+        </div>
 
     </section>
 
 </main>
+
+
+<!-- ========================================
+     FOOTER
+     ======================================== -->
+
+<footer>
+
+    <p>
+        餐廳管理系統｜員工管理後台
+    </p>
+
+</footer>
 
 </body>
 </html>

@@ -1,18 +1,17 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Payment Management</title>
+    <title>付款管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=7">
 
     <style>
-        /* =========================
-           Payment Registration
-        ========================= */
+        /* 付款表單 */
 
         .payment-form {
             display: flex;
@@ -30,9 +29,10 @@
             min-width: 200px;
         }
 
+        /* 主色：橘色 */
         .payment-form-group label {
             font-weight: bold;
-            color: #263547;
+            color: #E87524;
         }
 
         .payment-form-group input,
@@ -48,7 +48,7 @@
             padding: 12px 24px;
             border: none;
             border-radius: 6px;
-            background-color: #e68a27;
+            background-color: #E87524;
             color: white;
             font-size: 15px;
             font-weight: bold;
@@ -56,7 +56,7 @@
         }
 
         .payment-submit-button:hover {
-            background-color: #cf7418;
+            background-color: #cf641c;
         }
 
         .payment-submit-button:disabled {
@@ -87,56 +87,59 @@
 
 <body>
 
+<!-- 頁首 -->
 <header>
-    <h1>Restaurant Management System</h1>
-    <p>Staff Management Dashboard</p>
+    <h1>餐廳管理系統</h1>
+    <p>員工管理後台</p>
 
+    <!-- 導覽列 -->
     <nav>
-        <a href="/index.html">Dashboard</a>
-        <a href="/menu.html">Menu</a>
-        <a href="/tables.html">Tables</a>
-        <a href="/orders.html">Orders</a>
-        <a href="/payments.html" class="active">Payments</a>
+        <a href="/index.html">儀表板</a>
+        <a href="/menu.html">餐點管理</a>
+        <a href="/tables.html">桌位管理</a>
+        <a href="/orders.html">訂單管理</a>
+        <a href="/payments.html" class="active" aria-current="page">付款管理</a>
     </nav>
 </header>
 
+<!-- 主要內容 -->
 <main>
 
-    <!-- Page Header -->
+    <!-- 頁面標題 -->
     <section class="welcome-section">
-        <h2>Payment Management</h2>
-        <p>Manage restaurant payments here.</p>
+        <h2>付款管理</h2>
+        <p>在此管理餐廳付款資訊。</p>
     </section>
 
-    <!-- Payment Registration -->
+    <!-- 付款登記 -->
     <section class="welcome-section">
 
-        <h2>Register Payment</h2>
+        <h2>登記付款</h2>
 
-        <p>Select an occupied table and a payment method.</p>
+        <p>請選擇使用中的桌位及付款方式。</p>
 
         <form id="paymentForm" class="payment-form">
 
             <div class="payment-form-group">
-                <label for="tableId">Table Number</label>
+                <label for="tableId">桌位編號</label>
 
                 <select id="tableId" name="tableId" required>
-                    <option value="">Loading tables...</option>
+                    <option value="">桌位資料載入中...</option>
                 </select>
             </div>
 
             <div class="payment-form-group">
-                <label for="paymentMethod">Payment Method</label>
+                <label for="paymentMethod">付款方式</label>
 
                 <select
                         id="paymentMethod"
                         name="paymentMethod"
                         required
                 >
-                    <option value="">Select Payment Method</option>
-                    <option value="CASH">Cash</option>
-                    <option value="CARD">Card</option>
-                    <option value="MOBILE_PAY">Mobile Pay</option>
+                    <option value="">請選擇付款方式</option>
+                    <option value="CASH">現金</option>
+                    <option value="CARD">信用卡</option>
+                    <option value="MOBILE_PAY">行動支付</option>
                 </select>
             </div>
 
@@ -146,7 +149,7 @@
                     class="payment-submit-button"
                     disabled
             >
-                Complete Payment
+                完成付款
             </button>
 
         </form>
@@ -161,15 +164,15 @@
 
     </section>
 
-    <!-- Payment List -->
+    <!-- 付款列表 -->
     <section class="welcome-section">
 
-        <h2>Payment List</h2>
+        <h2>付款紀錄</h2>
 
-        <p id="paymentCount">Loading payments...</p>
+        <p id="paymentCount">付款資料載入中...</p>
 
         <div id="paymentList">
-            Loading...
+            載入中...
         </div>
 
         <p
@@ -187,7 +190,7 @@
 
 </main>
 
-<!-- Payment Details Modal -->
+<!-- 付款明細視窗 -->
 <div
         id="paymentModal"
         class="payment-modal"
@@ -203,13 +206,13 @@
 
         <div class="payment-modal-header">
 
-            <h2 id="modalTitle">Payment Details</h2>
+            <h2 id="modalTitle">付款明細</h2>
 
             <button
                     type="button"
                     id="closeModalButton"
                     class="payment-modal-close"
-                    aria-label="Close"
+                    aria-label="關閉"
             >
                 &times;
             </button>
@@ -219,32 +222,32 @@
         <div class="payment-detail-list">
 
             <div class="payment-detail-row">
-                <span>Payment ID</span>
+                <span>付款編號</span>
                 <strong id="detailPaymentId">-</strong>
             </div>
 
             <div class="payment-detail-row">
-                <span>Session ID</span>
+                <span>用餐時段編號</span>
                 <strong id="detailSessionId">-</strong>
             </div>
 
             <div class="payment-detail-row">
-                <span>Amount</span>
+                <span>付款金額</span>
                 <strong id="detailAmount">-</strong>
             </div>
 
             <div class="payment-detail-row">
-                <span>Payment Method</span>
+                <span>付款方式</span>
                 <strong id="detailMethod">-</strong>
             </div>
 
             <div class="payment-detail-row">
-                <span>Payment Status</span>
+                <span>付款狀態</span>
                 <strong id="detailStatus">-</strong>
             </div>
 
             <div class="payment-detail-row">
-                <span>Paid At</span>
+                <span>付款時間</span>
                 <strong id="detailPaidAt">-</strong>
             </div>
 
@@ -255,7 +258,7 @@
                 id="closeDetailsButton"
                 class="payment-modal-action"
         >
-            Close
+            關閉
         </button>
 
     </div>
@@ -264,7 +267,7 @@
 <script>
 
     // =========================
-    // Format Amount
+    // 格式化金額
     // =========================
 
     function formatAmount(amount) {
@@ -272,15 +275,18 @@
         const value = Number(amount);
 
         if (!Number.isFinite(value)) {
-            return '0.00';
+            return 'NT$ 0';
         }
 
-        return value.toFixed(2);
+        return `NT$ ${value.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        })}`;
     }
 
 
     // =========================
-    // Elements
+    // 畫面元素
     // =========================
 
     const paymentForm =
@@ -305,7 +311,38 @@
 
 
     // =========================
-    // Load Occupied Tables
+    // 付款方式及狀態翻譯
+    // =========================
+
+    function getPaymentMethodLabel(method) {
+
+        const labels = {
+            CASH: '現金',
+            CARD: '信用卡',
+            MOBILE_PAY: '行動支付',
+            CREDIT_CARD: '信用卡',
+            MOBILE_PAYMENT: '行動支付'
+        };
+
+        return labels[method] || method || '未知';
+    }
+
+    function getPaymentStatusLabel(status) {
+
+        const labels = {
+            COMPLETED: '已完成',
+            PENDING: '待處理',
+            FAILED: '付款失敗',
+            REFUNDED: '已退款',
+            CANCELLED: '已取消'
+        };
+
+        return labels[status] || status || '未知狀態';
+    }
+
+
+    // =========================
+    // 載入使用中的桌位
     // =========================
 
     async function loadOccupiedTables() {
@@ -316,7 +353,7 @@
             document.createElement('option');
 
         defaultOption.value = '';
-        defaultOption.textContent = 'Select Table';
+        defaultOption.textContent = '請選擇桌位';
 
         tableSelect.appendChild(defaultOption);
 
@@ -325,13 +362,13 @@
             const response = await fetch('/dining-tables');
 
             if (!response.ok) {
-                throw new Error('Failed to load tables.');
+                throw new Error('無法載入桌位資料。');
             }
 
             const tables = await response.json();
 
             if (!Array.isArray(tables)) {
-                throw new Error('Invalid table data.');
+                throw new Error('桌位資料格式不正確。');
             }
 
             const occupiedTables = tables.filter(table =>
@@ -346,7 +383,7 @@
                 option.value = table.tableId;
 
                 option.textContent =
-                    `${table.tableNumber} - ${table.status}`;
+                    `${table.tableNumber} - 使用中`;
 
                 tableSelect.appendChild(option);
 
@@ -355,19 +392,19 @@
             if (occupiedTables.length === 0) {
 
                 defaultOption.textContent =
-                    'No occupied tables available';
+                    '目前沒有使用中的桌位';
 
             }
 
         } catch (error) {
 
-            console.error('Table loading error:', error);
+            console.error('載入桌位時發生錯誤：', error);
 
             defaultOption.textContent =
-                'Failed to load tables';
+                '無法載入桌位資料';
 
             showPaymentMessage(
-                'Failed to load table information.',
+                '無法載入桌位資訊，請稍後再試。',
                 'error'
             );
         }
@@ -375,7 +412,7 @@
 
 
     // =========================
-    // Find Active Session
+    // 查詢使用中的用餐時段
     // =========================
 
     tableSelect.addEventListener('change', async function() {
@@ -398,7 +435,7 @@
         tableSelect.disabled = true;
 
         sessionInfo.textContent =
-            'Finding active session...';
+            '正在查詢用餐時段...';
 
         try {
 
@@ -408,7 +445,7 @@
 
             if (!response.ok) {
                 throw new Error(
-                    'No active session found for this table.'
+                    '找不到此桌位的使用中用餐時段。'
                 );
             }
 
@@ -419,20 +456,20 @@
                 Number(session.tableId) !== Number(tableId)
             ) {
                 throw new Error(
-                    'The active session information is invalid.'
+                    '用餐時段資訊不正確。'
                 );
             }
 
             selectedSessionId = session.sessionId;
 
             sessionInfo.textContent =
-                `Active Session ID: ${selectedSessionId}`;
+                `用餐時段編號：${selectedSessionId}`;
 
             paymentSubmitButton.disabled = false;
 
         } catch (error) {
 
-            console.error('Session lookup error:', error);
+            console.error('查詢用餐時段時發生錯誤：', error);
 
             selectedSessionId = null;
 
@@ -452,7 +489,7 @@
 
 
     // =========================
-    // Payment Registration
+    // 登記付款
     // =========================
 
     paymentForm.addEventListener('submit', async function(event) {
@@ -467,7 +504,7 @@
         if (!tableId || !selectedSessionId) {
 
             showPaymentMessage(
-                'Please select a table with an active session.',
+                '請選擇具有使用中用餐時段的桌位。',
                 'error'
             );
 
@@ -477,20 +514,23 @@
         if (!paymentMethod) {
 
             showPaymentMessage(
-                'Please select a payment method.',
+                '請選擇付款方式。',
                 'error'
             );
 
             return;
         }
 
+        const methodLabel =
+            getPaymentMethodLabel(paymentMethod);
+
         const selectedTable =
             tableSelect.options[tableSelect.selectedIndex].text;
 
         const confirmed = confirm(
-            `Complete payment for ${selectedTable}?\n` +
-            `Session ID: ${selectedSessionId}\n` +
-            `Payment Method: ${paymentMethod}`
+            `確定要為 ${selectedTable} 完成付款嗎？\n` +
+            `用餐時段編號：${selectedSessionId}\n` +
+            `付款方式：${methodLabel}`
         );
 
         if (!confirmed) {
@@ -499,7 +539,7 @@
 
         paymentSubmitButton.disabled = true;
 
-        paymentSubmitButton.textContent = 'Processing...';
+        paymentSubmitButton.textContent = '付款處理中...';
 
         tableSelect.disabled = true;
         paymentMethodSelect.disabled = true;
@@ -519,7 +559,7 @@
             if (!response.ok) {
 
                 let errorText =
-                    'Payment failed. Please check the session and order status.';
+                    '付款失敗，請確認用餐時段及訂單狀態。';
 
                 try {
 
@@ -530,14 +570,14 @@
                     }
 
                 } catch (error) {
-                    // Keep default error message.
+                    // 使用預設錯誤訊息
                 }
 
                 throw new Error(errorText);
             }
 
             showPaymentMessage(
-                'Payment completed successfully!',
+                '付款成功！',
                 'success'
             );
 
@@ -554,12 +594,12 @@
         } catch (error) {
 
             console.error(
-                'Payment registration error:',
+                '登記付款時發生錯誤：',
                 error
             );
 
             showPaymentMessage(
-                error.message || 'Failed to complete payment.',
+                error.message || '無法完成付款，請稍後再試。',
                 'error'
             );
 
@@ -572,11 +612,15 @@
                 !selectedSessionId;
 
             paymentSubmitButton.textContent =
-                'Complete Payment';
+                '完成付款';
         }
 
     });
 
+
+    // =========================
+    // 顯示付款訊息
+    // =========================
 
     function showPaymentMessage(message, type) {
 
@@ -588,7 +632,7 @@
 
 
     // =========================
-    // Payment Modal
+    // 付款明細視窗
     // =========================
 
     const paymentModal =
@@ -607,7 +651,7 @@
             formatAmount(payment.amount);
 
         document.getElementById('detailMethod').textContent =
-            payment.paymentMethod ?? '-';
+            getPaymentMethodLabel(payment.paymentMethod);
 
         document.getElementById('detailPaidAt').textContent =
             String(payment.paidAt ?? '').replace('T', ' ') || '-';
@@ -616,7 +660,7 @@
             document.getElementById('detailStatus');
 
         statusElement.textContent =
-            payment.paymentStatus ?? 'UNKNOWN';
+            getPaymentStatusLabel(payment.paymentStatus);
 
         statusElement.className =
             'payment-detail-status status-' +
@@ -631,7 +675,7 @@
 
 
     // =========================
-    // Close Modal
+    // 關閉付款明細視窗
     // =========================
 
     function closePaymentModal() {
@@ -650,7 +694,7 @@
         .addEventListener('click', closePaymentModal);
 
 
-    // Close when clicking outside the modal
+    // 點擊視窗外部時關閉
     paymentModal.addEventListener('click', function(event) {
 
         if (event.target === paymentModal) {
@@ -660,7 +704,7 @@
     });
 
 
-    // Close with Escape key
+    // 按下 Escape 鍵時關閉
     document.addEventListener('keydown', function(event) {
 
         if (
@@ -674,7 +718,7 @@
 
 
     // =========================
-    // Load Payments
+    // 載入付款紀錄
     // =========================
 
     async function loadPayments() {
@@ -696,17 +740,17 @@
             const response = await fetch('/payments');
 
             if (!response.ok) {
-                throw new Error('Failed to load payment data.');
+                throw new Error('無法載入付款資料。');
             }
 
             const payments = await response.json();
 
             if (!Array.isArray(payments)) {
-                throw new Error('Invalid payment data received.');
+                throw new Error('收到的付款資料格式不正確。');
             }
 
             paymentCount.textContent =
-                `Total Payments: ${payments.length}`;
+                `付款總筆數：${payments.length}`;
 
             paymentList.replaceChildren();
 
@@ -717,7 +761,7 @@
             if (payments.length === 0) {
 
                 paymentList.textContent =
-                    'No payments available.';
+                    '目前沒有付款紀錄。';
 
                 return;
             }
@@ -740,12 +784,12 @@
                 document.createElement('tr');
 
             const headers = [
-                'Payment ID',
-                'Session ID',
-                'Amount',
-                'Payment Method',
-                'Payment Status',
-                'Paid At'
+                '付款編號',
+                '用餐時段編號',
+                '付款金額',
+                '付款方式',
+                '付款狀態',
+                '付款時間'
             ];
 
             headers.forEach(headerText => {
@@ -775,7 +819,7 @@
                     payment.paymentId,
                     payment.sessionId,
                     formatAmount(payment.amount),
-                    payment.paymentMethod,
+                    getPaymentMethodLabel(payment.paymentMethod),
                     payment.paymentStatus,
                     String(payment.paidAt ?? '').replace('T', ' ')
                 ];
@@ -797,11 +841,11 @@
                             String(value ?? 'unknown').toLowerCase();
 
                         statusButton.textContent =
-                            value ?? 'UNKNOWN';
+                            getPaymentStatusLabel(value);
 
                         statusButton.setAttribute(
                             'aria-label',
-                            `View details for payment ${payment.paymentId}`
+                            `查看付款編號 ${payment.paymentId} 的詳細資訊`
                         );
 
                         statusButton.addEventListener('click', function() {
@@ -837,31 +881,31 @@
             paymentList.appendChild(tableContainer);
 
             paymentTotal.textContent =
-                `Total Amount: ${formatAmount(totalAmount)}`;
+                `付款總金額：${formatAmount(totalAmount)}`;
 
         } catch (error) {
 
             console.error(
-                'Payment loading error:',
+                '載入付款紀錄時發生錯誤：',
                 error
             );
 
             paymentCount.textContent =
-                'Unable to load payments.';
+                '無法載入付款紀錄。';
 
             paymentList.replaceChildren();
 
             paymentTotal.textContent = '';
 
             errorMessage.textContent =
-                'Failed to load payment data. Please try again later.';
+                '無法載入付款資料，請稍後再試。';
         }
 
     }
 
 
     // =========================
-    // Initial Load
+    // 初始載入
     // =========================
 
     async function initializePaymentPage() {

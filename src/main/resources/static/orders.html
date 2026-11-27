@@ -1,21 +1,23 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Order Management</title>
+    <title>訂單管理｜餐廳管理系統</title>
 
-    <link rel="stylesheet" href="/css/style.css?v=3">
+    <link rel="stylesheet" href="/css/style.css?v=10">
 
     <style>
         /* =========================
-           Order Status Actions
+           訂單操作按鈕
         ========================= */
 
         .order-actions {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
             margin-top: 18px;
         }
@@ -24,14 +26,15 @@
             padding: 10px 16px;
             border: none;
             border-radius: 6px;
-            background-color: #e68a27;
+            background-color: #E87524;
             color: white;
             font-weight: bold;
             cursor: pointer;
+            transition: background-color 0.2s;
         }
 
         .order-action-button:hover {
-            background-color: #cf7418;
+            background-color: #cf641c;
         }
 
         .order-action-button:disabled {
@@ -39,46 +42,82 @@
             cursor: not-allowed;
         }
 
-        .order-action-message {
-            margin-top: 10px;
-            font-size: 14px;
+        /* 取消訂單 */
+        .cancel-button {
+            background-color: #dc3545;
+        }
+
+        .cancel-button:hover {
+            background-color: #bd2635;
+        }
+
+        /* 刪除訂單 */
+        .delete-button {
+            background-color: #263547;
+        }
+
+        .delete-button:hover {
+            background-color: #172330;
+        }
+
+        .order-error {
             color: #dc3545;
+        }
+
+        .order-empty {
+            padding: 20px;
+            text-align: center;
+            color: #777;
         }
     </style>
 </head>
 
 <body>
 
+<!-- =========================
+     頁首
+========================= -->
+
 <header>
-    <h1>Restaurant Management System</h1>
-    <p>Staff Management Dashboard</p>
+
+    <h1>餐廳管理系統</h1>
+
+    <p>員工管理後台</p>
 
     <nav>
-        <a href="/index.html">Dashboard</a>
-        <a href="/menu.html">Menu</a>
-        <a href="/tables.html">Tables</a>
-        <a href="/orders.html" class="active">Orders</a>
-        <a href="/payments.html">Payments</a>
+        <a href="/index.html">儀表板</a>
+        <a href="/menu.html">餐點管理</a>
+        <a href="/tables.html">桌位管理</a>
+        <a href="/orders.html" class="active" aria-current="page">訂單管理</a>
+        <a href="/payments.html">付款管理</a>
     </nav>
+
 </header>
+
+
+<!-- =========================
+     主要內容
+========================= -->
 
 <main>
 
-    <!-- Page Title -->
     <section class="welcome-section">
-        <h2>Order Management</h2>
-        <p>Manage restaurant orders here.</p>
+
+        <h2>訂單管理</h2>
+
+        <p>在此查看及管理餐廳訂單。</p>
+
     </section>
 
-    <!-- Order List -->
+
     <section class="welcome-section">
 
-        <h2>Order List</h2>
+        <h2>訂單列表</h2>
 
-        <p id="orderCount">Loading orders...</p>
+        <p id="orderCount">訂單載入中...</p>
 
         <div id="orderList">
-            Loading...
+            載入中...
         </div>
 
         <p
@@ -91,32 +130,69 @@
 
 </main>
 
+
 <script>
 
-    // =========================
-    // Format Amount
-    // =========================
+    // ========================================
+    // 格式化金額
+    // ========================================
 
     function formatAmount(amount) {
 
         const value = Number(amount);
 
         if (!Number.isFinite(value)) {
-            return '0.00';
+            return 'NT$ 0';
         }
 
-        return value.toFixed(2);
+        return `NT$ ${value.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        })}`;
     }
 
 
-    // =========================
-    // Update Order Status
-    // =========================
+    // ========================================
+    // 取得 API 錯誤訊息
+    // ========================================
+
+    async function getErrorMessage(response, defaultMessage) {
+
+        try {
+
+            const errorData = await response.json();
+
+            if (errorData.message) {
+                return errorData.message;
+            }
+
+            if (errorData.error) {
+                return errorData.error;
+            }
+
+        } catch (error) {
+            // 使用預設錯誤訊息
+        }
+
+        return defaultMessage;
+    }
+
+
+    // ========================================
+    // 更新訂單狀態
+    // ========================================
 
     async function updateOrderStatus(orderId, nextStatus, button) {
 
+        const statusLabels = {
+            PREPARING: '備餐中',
+            COMPLETED: '已完成'
+        };
+
+        const statusLabel = statusLabels[nextStatus] || nextStatus;
+
         const confirmed = confirm(
-            `Change Order #${orderId} to ${nextStatus}?`
+            `確定要將訂單 #${orderId} 更新為「${statusLabel}」嗎？`
         );
 
         if (!confirmed) {
@@ -124,7 +200,7 @@
         }
 
         button.disabled = true;
-        button.textContent = 'Updating...';
+        button.textContent = '更新中...';
 
         try {
 
@@ -137,28 +213,21 @@
 
             if (!response.ok) {
 
-                let errorText = 'Failed to update order status.';
+                const message = await getErrorMessage(
+                    response,
+                    '更新訂單狀態失敗。'
+                );
 
-                try {
-                    const errorData = await response.json();
-
-                    if (errorData.message) {
-                        errorText = errorData.message;
-                    }
-                } catch (error) {
-                    // Use default error message.
-                }
-
-                throw new Error(errorText);
+                throw new Error(message);
             }
 
-            alert(`Order #${orderId} updated to ${nextStatus}.`);
+            alert(`訂單 #${orderId} 已更新為「${statusLabel}」。`);
 
             await loadOrders();
 
         } catch (error) {
 
-            console.error('Order status update error:', error);
+            console.error('更新訂單狀態時發生錯誤：', error);
 
             alert(error.message);
 
@@ -166,15 +235,143 @@
 
             button.textContent =
                 nextStatus === 'PREPARING'
-                    ? 'Start Preparing'
-                    : 'Complete Order';
+                    ? '開始備餐'
+                    : '完成訂單';
         }
     }
 
 
-    // =========================
-    // Load Orders
-    // =========================
+    // ========================================
+    // 取消訂單
+    // 保留訂單資料，只修改狀態
+    // ========================================
+
+    async function cancelOrder(orderId, button) {
+
+        const confirmed = confirm(
+            `確定要取消訂單 #${orderId} 嗎？\n\n取消後仍會保留訂單記錄。`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = '取消中...';
+
+        try {
+
+            const response = await fetch(
+                `/orders/${orderId}/cancel`,
+                {
+                    method: 'PATCH'
+                }
+            );
+
+            if (!response.ok) {
+
+                const message = await getErrorMessage(
+                    response,
+                    '取消訂單失敗，請確認訂單狀態。'
+                );
+
+                throw new Error(message);
+            }
+
+            alert(`訂單 #${orderId} 已取消。`);
+
+            await loadOrders();
+
+        } catch (error) {
+
+            console.error('取消訂單時發生錯誤：', error);
+
+            alert(error.message);
+
+            button.disabled = false;
+            button.textContent = '取消訂單';
+        }
+    }
+
+
+    // ========================================
+    // 刪除訂單
+    // 只有 CANCELLED 訂單可以刪除
+    // ========================================
+
+    async function deleteOrder(orderId, button) {
+
+        const confirmed = confirm(
+            `確定要永久刪除訂單 #${orderId} 嗎？\n\n` +
+            `此操作會一併刪除該訂單的餐點明細，且無法復原！`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = '刪除中...';
+
+        try {
+
+            const response = await fetch(
+                `/orders/${orderId}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            if (!response.ok) {
+
+                const message = await getErrorMessage(
+                    response,
+                    '刪除訂單失敗。只有已取消的訂單可以刪除。'
+                );
+
+                throw new Error(message);
+            }
+
+            alert(`訂單 #${orderId} 已永久刪除。`);
+
+            await loadOrders();
+
+        } catch (error) {
+
+            console.error('刪除訂單時發生錯誤：', error);
+
+            alert(error.message);
+
+            button.disabled = false;
+            button.textContent = '刪除訂單';
+        }
+    }
+
+
+    // ========================================
+    // 建立操作按鈕
+    // ========================================
+
+    function createActionButton(text, className, clickHandler) {
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+
+        button.className =
+            `order-action-button ${className || ''}`.trim();
+
+        button.textContent = text;
+
+        button.addEventListener('click', clickHandler);
+
+        return button;
+    }
+
+
+    // ========================================
+    // 載入訂單
+    // ========================================
 
     async function loadOrders() {
 
@@ -187,112 +384,140 @@
         const errorMessage =
             document.getElementById('errorMessage');
 
+        const statusLabels = {
+            PENDING: '待處理',
+            PREPARING: '備餐中',
+            COMPLETED: '已完成',
+            CANCELLED: '已取消'
+        };
+
+        orderCount.textContent = '訂單載入中...';
+
+        errorMessage.textContent = '';
+
         try {
 
             const response = await fetch('/orders');
 
             if (!response.ok) {
-                throw new Error('Failed to load order data.');
+
+                throw new Error(
+                    await getErrorMessage(
+                        response,
+                        '無法載入訂單資料。'
+                    )
+                );
             }
 
             const orders = await response.json();
 
             if (!Array.isArray(orders)) {
-                throw new Error('Invalid order data received.');
+                throw new Error('收到的訂單資料格式不正確。');
             }
 
             orderCount.textContent =
-                `Total Orders: ${orders.length}`;
+                `訂單總數：${orders.length}`;
 
             orderList.replaceChildren();
 
-            errorMessage.textContent = '';
-
             if (orders.length === 0) {
 
-                orderList.textContent =
-                    'No orders available.';
+                const emptyMessage = document.createElement('p');
+
+                emptyMessage.className = 'order-empty';
+
+                emptyMessage.textContent = '目前沒有訂單資料。';
+
+                orderList.appendChild(emptyMessage);
 
                 return;
             }
 
-            const orderGrid =
-                document.createElement('div');
+            const orderGrid = document.createElement('div');
 
             orderGrid.className = 'order-grid';
 
+
+            // ========================================
+            // 逐筆建立訂單卡片
+            // ========================================
+
             orders.forEach(order => {
 
-                // Order Card
-                const card =
-                    document.createElement('div');
+                const card = document.createElement('div');
 
                 card.className = 'order-card';
 
-                // Order Header
-                const header =
-                    document.createElement('div');
+
+                // -----------------------------
+                // 訂單標題
+                // -----------------------------
+
+                const header = document.createElement('div');
 
                 header.className = 'order-header';
 
-                const title =
-                    document.createElement('h3');
+                const title = document.createElement('h3');
 
                 title.textContent =
-                    `Order #${order.orderId}`;
+                    `訂單編號 #${order.orderId}`;
 
-                const status =
-                    document.createElement('span');
+                const status = document.createElement('span');
 
                 status.className =
                     'order-status status-' +
                     String(order.status || '').toLowerCase();
 
                 status.textContent =
-                    order.status || 'UNKNOWN';
+                    statusLabels[order.status] || '未知狀態';
 
                 header.appendChild(title);
+
                 header.appendChild(status);
 
-                // Order Information
-                const info =
-                    document.createElement('div');
+
+                // -----------------------------
+                // 訂單資訊
+                // -----------------------------
+
+                const info = document.createElement('div');
 
                 info.className = 'order-info';
 
-                const session =
-                    document.createElement('p');
+                const session = document.createElement('p');
 
                 session.textContent =
-                    `Session ID: ${order.sessionId}`;
+                    `用餐時段編號：${order.sessionId}`;
 
-                const employee =
-                    document.createElement('p');
+                const employee = document.createElement('p');
 
                 employee.textContent =
-                    `Employee ID: ${order.employeeId}`;
+                    `員工編號：${order.employeeId}`;
 
-                const orderTime =
-                    document.createElement('p');
+                const orderTime = document.createElement('p');
 
                 orderTime.textContent =
-                    `Order Time: ${String(order.orderTime || '')
+                    `訂單時間：${String(order.orderTime || '')
                         .replace('T', ' ')}`;
 
                 info.appendChild(session);
+
                 info.appendChild(employee);
+
                 info.appendChild(orderTime);
 
-                // Order Items
-                const itemsSection =
-                    document.createElement('div');
+
+                // -----------------------------
+                // 訂單餐點
+                // -----------------------------
+
+                const itemsSection = document.createElement('div');
 
                 itemsSection.className = 'order-items';
 
-                const itemsTitle =
-                    document.createElement('h4');
+                const itemsTitle = document.createElement('h4');
 
-                itemsTitle.textContent = 'Order Items';
+                itemsTitle.textContent = '訂單餐點';
 
                 itemsSection.appendChild(itemsTitle);
 
@@ -300,103 +525,143 @@
 
                     order.items.forEach(item => {
 
-                        const itemRow =
-                            document.createElement('div');
+                        const itemRow = document.createElement('div');
 
                         itemRow.className = 'order-item';
 
-                        const itemName =
-                            document.createElement('span');
+                        const itemName = document.createElement('span');
 
                         itemName.textContent =
                             `${item.menuName} × ${item.quantity}`;
 
-                        const subtotal =
-                            document.createElement('span');
+                        const subtotal = document.createElement('span');
 
                         subtotal.textContent =
                             formatAmount(item.subtotal);
 
                         itemRow.appendChild(itemName);
+
                         itemRow.appendChild(subtotal);
 
                         itemsSection.appendChild(itemRow);
                     });
                 }
 
-                // Total Amount
-                const total =
-                    document.createElement('div');
+
+                // -----------------------------
+                // 訂單總金額
+                // -----------------------------
+
+                const total = document.createElement('div');
 
                 total.className = 'order-total';
 
                 total.textContent =
-                    `Total: ${formatAmount(order.totalAmount)}`;
+                    `訂單總金額：${formatAmount(order.totalAmount)}`;
 
-                // Order Status Actions
-                const actions =
-                    document.createElement('div');
+
+                // -----------------------------
+                // 操作按鈕
+                // -----------------------------
+
+                const actions = document.createElement('div');
 
                 actions.className = 'order-actions';
 
+
+                // 待處理訂單
                 if (order.status === 'PENDING') {
 
-                    const preparingButton =
-                        document.createElement('button');
-
-                    preparingButton.type = 'button';
-
-                    preparingButton.className =
-                        'order-action-button';
-
-                    preparingButton.textContent =
-                        'Start Preparing';
-
-                    preparingButton.addEventListener('click', function() {
-
-                        updateOrderStatus(
+                    const preparingButton = createActionButton(
+                        '開始備餐',
+                        '',
+                        () => updateOrderStatus(
                             order.orderId,
                             'PREPARING',
                             preparingButton
-                        );
+                        )
+                    );
 
-                    });
+                    const cancelButton = createActionButton(
+                        '取消訂單',
+                        'cancel-button',
+                        () => cancelOrder(
+                            order.orderId,
+                            cancelButton
+                        )
+                    );
 
                     actions.appendChild(preparingButton);
 
-                } else if (order.status === 'PREPARING') {
+                    actions.appendChild(cancelButton);
+                }
 
-                    const completedButton =
-                        document.createElement('button');
 
-                    completedButton.type = 'button';
+                // 備餐中訂單
+                else if (order.status === 'PREPARING') {
 
-                    completedButton.className =
-                        'order-action-button';
-
-                    completedButton.textContent =
-                        'Complete Order';
-
-                    completedButton.addEventListener('click', function() {
-
-                        updateOrderStatus(
+                    const completedButton = createActionButton(
+                        '完成訂單',
+                        '',
+                        () => updateOrderStatus(
                             order.orderId,
                             'COMPLETED',
                             completedButton
-                        );
+                        )
+                    );
 
-                    });
+                    const cancelButton = createActionButton(
+                        '取消訂單',
+                        'cancel-button',
+                        () => cancelOrder(
+                            order.orderId,
+                            cancelButton
+                        )
+                    );
 
                     actions.appendChild(completedButton);
+
+                    actions.appendChild(cancelButton);
                 }
 
-                // Add Elements
+
+                // 已完成訂單
+                else if (order.status === 'COMPLETED') {
+
+                    // 已完成訂單保留記錄，不提供刪除按鈕
+                }
+
+
+                // 已取消訂單
+                else if (order.status === 'CANCELLED') {
+
+                    const deleteButton = createActionButton(
+                        '刪除訂單',
+                        'delete-button',
+                        () => deleteOrder(
+                            order.orderId,
+                            deleteButton
+                        )
+                    );
+
+                    actions.appendChild(deleteButton);
+                }
+
+
+                // -----------------------------
+                // 組合訂單卡片
+                // -----------------------------
+
                 card.appendChild(header);
+
                 card.appendChild(info);
+
                 card.appendChild(itemsSection);
+
                 card.appendChild(total);
 
                 if (actions.children.length > 0) {
+
                     card.appendChild(actions);
                 }
 
@@ -407,22 +672,21 @@
 
         } catch (error) {
 
-            console.error('Order loading error:', error);
+            console.error('載入訂單時發生錯誤：', error);
 
-            orderCount.textContent =
-                'Unable to load orders.';
+            orderCount.textContent = '無法載入訂單。';
 
             orderList.replaceChildren();
 
             errorMessage.textContent =
-                'Failed to load order data. Please try again later.';
+                error.message || '無法載入訂單資料，請稍後再試。';
         }
     }
 
 
-    // =========================
-    // Initial Load
-    // =========================
+    // ========================================
+    // 初始載入
+    // ========================================
 
     loadOrders();
 

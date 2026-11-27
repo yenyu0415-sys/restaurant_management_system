@@ -1,86 +1,1131 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桌位管理｜餐廳管理系統</title>
 
-    <title>Table Management</title>
+    <link rel="stylesheet" href="/css/style.css?v=14">
+    <script src="/js/tables.js?v=19" defer></script>
 
-    <!-- Common CSS -->
-    <link rel="stylesheet" href="/css/style.css?v=5">
+    <style>
+        :root {
+            --orange: #E87524;
+            --orange-light: #FFF1E5;
+            --navy: #263547;
+            --green: #279966;
+            --green-light: #EAF6EF;
+            --border: #EDE4DC;
+            --muted: #89919B;
+        }
+
+        /* PAGE */
+
+        .tables-page {
+            max-width: 1180px;
+            margin: auto;
+            padding: 24px 26px 45px;
+        }
+
+        /* BRAND */
+
+        .tablepay-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 6px 10px 6px 7px;
+            border: 1px solid #F3D7C2;
+            border-radius: 999px;
+            background: #FFFFFF;
+        }
+
+        .tablepay-mark {
+            width: 27px;
+            height: 27px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--orange);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .tablepay-name {
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 850;
+        }
+
+        .tablepay-name span {
+            color: var(--orange);
+        }
+
+        /* HERO */
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            min-height: 165px;
+            margin-bottom: 23px;
+            padding: 23px 28px;
+            background: #FFFFFF;
+            border: 1px solid #F0E6DE;
+            border-left: 5px solid var(--orange);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(38,53,71,.05);
+        }
+
+        .page-heading-content {
+            min-width: 0;
+        }
+
+        .page-kicker {
+            margin: 0 0 8px;
+            color: var(--orange);
+            font-size: 10px;
+            font-weight: 850;
+            letter-spacing: 1.5px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 25px;
+            font-weight: 850;
+        }
+
+        .page-heading-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .hero-table-illustration {
+            width: 125px;
+            height: 125px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: #FFF1E5;
+            border-radius: 50%;
+        }
+
+        .hero-table-illustration svg {
+            width: 100px;
+            height: 100px;
+        }
+
+        /* SUMMARY */
+
+        .table-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 58px;
+            padding: 10px 13px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .summary-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--orange-light);
+            color: var(--orange);
+            font-size: 17px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .summary-number {
+            margin-left: auto;
+            color: var(--navy);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        /* SECTIONS */
+
+        .section-block {
+            margin-bottom: 24px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading h3 {
+            margin: 0;
+            color: var(--navy);
+            font-size: 16px;
+        }
+
+        .section-subtitle {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .refresh-button {
+            padding: 7px 12px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--navy);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .refresh-button:hover {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        /* FLOOR PLAN */
+
+        .floor-plan {
+            padding: 16px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .floor-table {
+            position: relative;
+            min-width: 0;
+            padding: 9px 7px;
+            text-align: center;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            transition: .2s ease;
+        }
+
+        .floor-table:hover,
+        .floor-table:focus-within {
+            background: #FFFAF5;
+            border-color: var(--border);
+        }
+
+        .table-art {
+            width: 96px;
+            max-width: 100%;
+            aspect-ratio: 1;
+            margin: 0 auto 5px;
+        }
+
+        .table-art svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .floor-table.available {
+            --table-color: #279966;
+        }
+
+        .floor-table.occupied {
+            --table-color: #E87524;
+        }
+
+        .floor-table.unknown {
+            --table-color: #89919B;
+        }
+
+        .table-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 5px;
+        }
+
+        .table-name {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .table-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .table-status.available {
+            color: #218454;
+            background: var(--green-light);
+        }
+
+        .table-status.occupied {
+            color: #B95B16;
+            background: var(--orange-light);
+        }
+
+        .table-status.unknown {
+            color: #657080;
+            background: #F0F1F3;
+        }
+
+        .table-capacity {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .table-action {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 5px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--orange);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .table-action:hover,
+        .checkout-button:hover {
+            background: #CF6118;
+        }
+
+        .table-action:disabled {
+            background: #E6E8EB;
+            color: #89919B;
+            cursor: not-allowed;
+        }
+
+        .table-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.green { background: var(--green); }
+        .legend-dot.orange { background: var(--orange); }
+
+        /* TABLE TOOLTIP */
+
+        .table-hover-tooltip {
+            position: absolute;
+            z-index: 20;
+            left: 50%;
+            bottom: calc(100% - 2px);
+            transform: translate(-50%, 6px);
+            width: 215px;
+            max-width: 80vw;
+            padding: 11px;
+            background: var(--navy);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(38,53,71,.2);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: .18s ease;
+            text-align: left;
+        }
+
+        .floor-table:hover .table-hover-tooltip,
+        .floor-table:focus-within .table-hover-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -4px);
+        }
+
+        .table-hover-tooltip h4 {
+            margin: 0 0 7px;
+            padding: 7px;
+            color: #FFFFFF;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .table-hover-tooltip p {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin: 5px 0;
+            padding: 7px 8px;
+            color: #FFFFFF;
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.2);
+            border-left: 3px solid var(--orange);
+            border-radius: 5px;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .table-hover-tooltip strong {
+            color: #FFB477;
+            font-size: 10px;
+        }
+
+        /* CHECK-IN PANEL */
+
+        .operation-panel {
+            padding: 15px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .operation-form {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr auto;
+            align-items: end;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            min-height: 38px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: var(--navy);
+            font-size: 12px;
+        }
+
+        .capacity-hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .start-button,
+        .checkout-button {
+            min-height: 36px;
+            padding: 8px 13px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--orange);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .start-button:disabled,
+        .checkout-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        /* ACTIVE SESSIONS */
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .session-card {
+            min-width: 0;
+            padding: 11px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--orange);
+            border-radius: 10px;
+        }
+
+        .session-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .session-title {
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .session-info {
+            padding-top: 7px;
+        }
+
+        .session-info p {
+            margin: 5px 0;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .duration-box {
+            margin-top: 7px;
+            padding: 7px 8px;
+            border-radius: 6px;
+            background: var(--orange-light);
+            color: #B95B16;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .checkout-button {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* HISTORY TOGGLE */
+
+        .history-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 17px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--orange);
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(38,53,71,.04);
+            transition: .2s ease;
+        }
+
+        .history-toggle:hover {
+            border-color: var(--orange);
+            background: #FFFCF9;
+        }
+
+        .history-toggle-icon {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: var(--orange-light);
+            color: var(--orange);
+            border-radius: 9px;
+            font-size: 19px;
+        }
+
+        .history-toggle-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-toggle-text strong {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .history-toggle-text small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .history-count {
+            margin-left: auto;
+            padding: 5px 9px;
+            color: #B95B16;
+            background: var(--orange-light);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .history-chevron {
+            color: var(--orange);
+            font-size: 17px;
+            transition: transform .2s ease;
+        }
+
+        .history-toggle[aria-expanded="true"] .history-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* HISTORY MEMO GRID */
+
+        .history-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+            margin-top: 11px;
+            padding: 14px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(38,53,71,.04);
+        }
+
+        .history-list[hidden] {
+            display: none !important;
+        }
+
+        .history-details {
+            min-width: 0;
+            overflow: hidden;
+            background: #FFF8EF;
+            border: 1px solid #F0DCC8;
+            border-left: 3px solid var(--orange);
+            border-radius: 9px;
+            transition: .2s ease;
+        }
+
+        .history-details:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(38,53,71,.08);
+        }
+
+        .history-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 62px;
+            padding: 10px 12px;
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .history-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .history-summary::after {
+            content: "+";
+            width: 23px;
+            height: 23px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            color: var(--orange);
+            background: #FFFFFF;
+            border: 1px solid #F0D4BB;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        .history-details[open] .history-summary::after {
+            content: "−";
+        }
+
+        .history-content {
+            padding: 9px 12px;
+            background: #FFFFFF;
+            border-top: 1px dashed #EBCFAE;
+        }
+
+        .history-content p {
+            margin: 0;
+            padding: 7px 2px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+            border-bottom: 1px solid #F3EAE2;
+        }
+
+        .history-content p:last-child {
+            border-bottom: none;
+        }
+
+        .history-content strong {
+            color: var(--navy);
+        }
+
+        /* MESSAGE + EMPTY */
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 22px 15px;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .message {
+            display: none;
+            margin-bottom: 15px;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .message.success {
+            display: block;
+            color: #218454;
+            background: var(--green-light);
+        }
+
+        .message.error {
+            display: block;
+            color: #B42318;
+            background: #FDECEC;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .table-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .session-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .tables-page {
+                padding: 18px 13px 35px;
+            }
+
+            .page-heading {
+                min-height: 135px;
+                padding: 18px;
+                gap: 10px;
+            }
+
+            .page-heading h2 {
+                font-size: 21px;
+            }
+
+            .page-heading-description {
+                font-size: 10px;
+            }
+
+            .hero-table-illustration {
+                width: 82px;
+                height: 82px;
+            }
+
+            .hero-table-illustration svg {
+                width: 66px;
+                height: 66px;
+            }
+
+            .table-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .table-art {
+                width: 85px;
+            }
+
+            .operation-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .start-button {
+                grid-column: 1 / -1;
+            }
+
+            .session-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-summary {
+                gap: 5px;
+            }
+
+            .summary-item {
+                gap: 5px;
+                padding: 8px 6px;
+            }
+
+            .summary-label {
+                font-size: 9px;
+            }
+
+            .summary-number {
+                font-size: 17px;
+            }
+
+            .history-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                padding: 9px;
+            }
+
+            .history-toggle {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .history-toggle-text strong {
+                font-size: 11px;
+            }
+
+            .history-toggle-text small {
+                font-size: 9px;
+            }
+
+            .history-summary {
+                min-height: 56px;
+                padding: 8px;
+                font-size: 10px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- Header -->
 <header>
-    <h1>Restaurant Management System</h1>
-    <p>Staff Management Dashboard</p>
+    <div class="header-brand">
+        <h1>餐廳管理系統</h1>
+        <p class="header-subtitle">員工管理後台</p>
+    </div>
 
-    <!-- Navigation -->
-    <nav>
-        <a href="/index.html">Dashboard</a>
-        <a href="/menu.html">Menu</a>
-        <a href="/tables.html" class="active">Tables</a>
-        <a href="/orders.html">Orders</a>
-        <a href="/payments.html">Payments</a>
+    <nav aria-label="主要導覽">
+        <a href="/index.html">儀表板</a>
+        <a href="/menu.html">餐點管理</a>
+        <a href="/tables.html" class="active" aria-current="page">桌位管理</a>
+        <a href="/orders.html">訂單管理</a>
+        <a href="/payments.html">付款管理</a>
+
+        <form id="logoutForm" action="/logout" method="post">
+            <input type="hidden" id="logoutCsrfToken" name="_csrf">
+            <button type="submit" id="logoutButton" disabled>載入中...</button>
+        </form>
     </nav>
 </header>
 
-<!-- Main Content -->
-<main class="table-page">
+<main class="tables-page">
 
-    <!-- Page Header -->
-    <div class="table-page-header">
-        <div>
-            <h2>Table Management</h2>
-            <p>Manage restaurant tables and dining sessions.</p>
+    <!-- PAGE HERO -->
+
+    <section class="page-heading">
+
+        <div class="page-heading-content">
+
+            <div class="tablepay-brand" aria-label="TablePay">
+                <span class="tablepay-mark">T</span>
+                <span class="tablepay-name">Table<span>Pay</span></span>
+            </div>
+
+            <p class="page-kicker">RESTAURANT FLOOR PLAN</p>
+
+            <h2>桌位管理</h2>
+
+            <p class="page-heading-description">
+                查看桌位配置、顧客入座與即時使用狀態。
+            </p>
+
         </div>
 
-        <button id="refreshButton" class="table-refresh-btn">
-            Refresh
-        </button>
-    </div>
+        <div class="hero-table-illustration" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none"
+                 xmlns="http://www.w3.org/2000/svg">
 
-    <!-- Message -->
-    <div id="message" class="table-message"></div>
+                <rect x="47" y="10" width="26" height="16"
+                      rx="6" fill="#F6C28E"/>
+                <rect x="13" y="48" width="20" height="18"
+                      rx="6" fill="#F6C28E"/>
+                <rect x="87" y="48" width="20" height="18"
+                      rx="6" fill="#F6C28E"/>
+                <rect x="47" y="94" width="26" height="16"
+                      rx="6" fill="#F6C28E"/>
 
-    <!-- Table Summary -->
-    <section class="table-summary">
+                <ellipse cx="60" cy="60" rx="38" ry="25"
+                         fill="#E9A35E"/>
+                <ellipse cx="60" cy="56" rx="38" ry="25"
+                         fill="#F7C58E"
+                         stroke="#D88A3E" stroke-width="2"/>
 
-        <div class="summary-card">
-            <h3>Total Tables</h3>
-            <p id="totalCount">0</p>
-        </div>
+                <path d="M53 78L55 94H65L67 78"
+                      fill="#D88942"/>
+                <ellipse cx="60" cy="96" rx="14" ry="4"
+                         fill="#D9914D"/>
 
-        <div class="summary-card">
-            <h3>Available</h3>
-            <p id="availableCount">0</p>
-        </div>
+                <path d="M60 50V36"
+                      stroke="#658C4E" stroke-width="2"/>
+                <path d="M60 42Q46 29 48 24Q60 28 60 42"
+                      fill="#6E9C5A"/>
+                <path d="M60 40Q74 27 77 32Q75 42 60 46"
+                      fill="#82A95C"/>
 
-        <div class="summary-card">
-            <h3>Occupied</h3>
-            <p id="occupiedCount">0</p>
+                <circle cx="60" cy="53" r="4" fill="#FFFFFF"/>
+            </svg>
         </div>
 
     </section>
 
-    <!-- Restaurant Tables -->
-    <section class="table-section">
+    <div id="message" class="message" role="alert"></div>
 
-        <h3>Restaurant Tables</h3>
+    <!-- SUMMARY -->
 
-        <div id="tableList" class="table-grid">
-            <p>Loading tables...</p>
+    <section class="table-summary">
+
+        <div class="summary-item">
+            <div class="summary-icon">▦</div>
+            <span class="summary-label">總桌數</span>
+            <span class="summary-number" id="totalCount">0</span>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-icon">✓</div>
+            <span class="summary-label">可使用桌數</span>
+            <span class="summary-number" id="availableCount">0</span>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-icon">♙</div>
+            <span class="summary-label">使用中桌數</span>
+            <span class="summary-number" id="occupiedCount">0</span>
+        </div>
+
+    </section>
+
+    <!-- FLOOR PLAN -->
+
+    <section class="section-block">
+
+        <div class="section-heading">
+            <div>
+                <h3>餐廳桌位配置</h3>
+                <p class="section-subtitle">
+                    將游標移至桌位，即可查看目前用餐資訊。
+                </p>
+            </div>
+
+            <button type="button"
+                    class="refresh-button"
+                    id="refreshButton">
+                ↻ 重新整理
+            </button>
+        </div>
+
+        <div class="floor-plan">
+
+            <div id="tableList" class="table-grid">
+                <div class="empty-state">載入桌位資料中...</div>
+            </div>
+
+            <div class="table-legend">
+                <div class="legend-item">
+                    <span class="legend-dot green"></span>
+                    可使用
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot orange"></span>
+                    使用中
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CHECK-IN -->
+
+    <section class="section-block">
+
+        <div class="section-heading">
+            <div>
+                <p class="page-kicker">GUEST CHECK-IN</p>
+                <h3>顧客入座</h3>
+                <p class="section-subtitle">
+                    選擇可使用的桌位並設定用餐人數。
+                </p>
+            </div>
+        </div>
+
+        <div class="operation-panel">
+
+            <form id="startSessionForm" class="operation-form">
+
+                <div class="form-group">
+                    <label for="tableSelect">選擇桌位</label>
+                    <select id="tableSelect" required>
+                        <option value="">請選擇可使用的桌位</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="guestCount">用餐人數</label>
+                    <input type="number"
+                           id="guestCount"
+                           min="1"
+                           value="1"
+                           required>
+                </div>
+
+                <button type="submit"
+                        class="start-button"
+                        id="startSessionButton">
+                    開始用餐
+                </button>
+
+            </form>
+
+            <div id="capacityHint" class="capacity-hint">
+                請先選擇桌位。
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ACTIVE DINING SESSIONS -->
+
+    <section class="section-block">
+
+        <div class="section-heading">
+            <div>
+                <p class="page-kicker">DINING SESSION MANAGEMENT</p>
+                <h3>用餐時段與離席作業</h3>
+                <p class="section-subtitle">
+                    查看顧客用餐資訊，並由員工確認離席。
+                </p>
+            </div>
+        </div>
+
+        <div id="sessionList" class="session-grid">
+            <div class="empty-state">載入用餐資料中...</div>
+        </div>
+
+    </section>
+
+    <!-- COLLAPSIBLE HISTORY -->
+
+    <section class="section-block history-section">
+
+        <button type="button"
+                id="historyToggle"
+                class="history-toggle"
+                aria-expanded="false"
+                aria-controls="historyList">
+
+            <span class="history-toggle-icon">▤</span>
+
+            <span class="history-toggle-text">
+                <strong>歷史用餐紀錄</strong>
+                <small>查看過去的顧客用餐紀錄</small>
+            </span>
+
+            <span id="historyCount" class="history-count">
+                0 筆紀錄
+            </span>
+
+            <span class="history-chevron">⌄</span>
+
+        </button>
+
+        <div id="historyList" class="history-list" hidden>
+            <div class="empty-state">目前沒有歷史紀錄。</div>
         </div>
 
     </section>
 
 </main>
 
-<!-- JavaScript -->
-<script src="/js/tables.js"></script>
+<footer>
+    <p>餐廳管理系統｜員工管理後台</p>
+</footer>
+
+<script>
+    async function initializeLogout() {
+
+        const button = document.getElementById("logoutButton");
+
+        try {
+
+            const response = await fetch("/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("CSRF error");
+            }
+
+            const data = await response.json();
+
+            if (!data.token) {
+                throw new Error("Missing token");
+            }
+
+            document.getElementById("logoutCsrfToken").value =
+                data.token;
+
+            button.disabled = false;
+            button.textContent = "登出";
+
+        } catch (error) {
+
+            console.error(error);
+            button.textContent = "暫時無法登出";
+        }
+    }
+
+    initializeLogout();
+</script>
 
 </body>
 </html>

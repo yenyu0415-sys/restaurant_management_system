@@ -259,9 +259,9 @@
         .order-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            grid-auto-rows: 1fr;
-            gap: 15px;
-            align-items: stretch;
+            grid-auto-rows: auto;
+            gap: 12px;
+            align-items: start;
         }
 
 
@@ -271,8 +271,8 @@
 
         .order-grid > .order-card {
             width: 100%;
-            height: 100%;
-            min-height: 246px;
+            height: auto;
+            min-height: 0;
             margin: 0;
             padding: 0;
             align-self: stretch;
@@ -357,10 +357,10 @@
         ===================================== */
 
         .order-card-body {
-            padding: 11px 13px 12px;
+            padding: 9px 11px 10px;
             display: flex;
             flex-direction: column;
-            flex: 1;
+            flex: 0 0 auto;
             min-width: 0;
             min-height: 0;
             box-sizing: border-box;
@@ -393,17 +393,29 @@
         ===================================== */
 
         .order-items {
-            padding: 9px 0;
-            min-height: 65px;
-            flex: 1 1 auto;
+            padding: 7px 0;
+            min-height: 0;
+            flex: 0 0 auto;
         }
 
-        .order-item {
+        .order-card .order-item {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 8px;
             font-size: 12px;
-            margin-bottom: 5px;
+            margin: 0;
+            padding: 5px 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+            transition: none;
+        }
+
+        .order-card .order-item + .order-item {
+            margin-top: 0;
         }
 
         .item-name {
@@ -419,6 +431,8 @@
         .no-items {
             color: #7B8490;
             font-size: 12px;
+            display: inline-block;
+            padding: 3px 0;
         }
 
         .item-name small { color: #7B8490; }
@@ -644,7 +658,7 @@
     </style>
 
     <!-- 주문 기능 JavaScript -->
-    <script src="/js/orders.js?v=4" defer></script>
+    <script src="/js/orders.js?v=5" defer></script>
 
 </head>
 

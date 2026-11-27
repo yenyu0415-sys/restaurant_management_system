@@ -407,31 +407,28 @@ function renderMenus() {
 
         actionCell.appendChild(editButton);
 
-        // Activate / Deactivate Button
-        const statusButton = document.createElement("button");
+        // Availability switch: right/on means supplied; left/off means paused.
+        const statusSwitch = document.createElement("input");
+        statusSwitch.type = "checkbox";
+        statusSwitch.className = "menu-status-switch";
+        statusSwitch.checked = menu.active === true;
+        statusSwitch.setAttribute("role", "switch");
+        statusSwitch.setAttribute(
+            "aria-label",
+            `${menu.active ? "停用" : "啟用"}餐點 ${menu.menuName || ""}`
+        );
+        statusSwitch.addEventListener("change", () => {
+            if (menu.active) {
+                deactivateMenu(menu.id, statusSwitch);
+            } else {
+                activateMenu(menu.id, statusSwitch);
+            }
+        });
 
-        statusButton.type = "button";
-
-        if (menu.active) {
-
-            statusButton.className = "deactivate-btn";
-            statusButton.textContent = "停用";
-
-            statusButton.addEventListener("click", () => {
-                deactivateMenu(menu.id, statusButton);
-            });
-
-        } else {
-
-            statusButton.className = "activate-btn";
-            statusButton.textContent = "啟用";
-
-            statusButton.addEventListener("click", () => {
-                activateMenu(menu.id, statusButton);
-            });
-        }
-
-        actionCell.appendChild(statusButton);
+        const switchLabel = document.createElement("label");
+        switchLabel.className = "menu-status-control";
+        switchLabel.appendChild(statusSwitch);
+        actionCell.appendChild(switchLabel);
 
         row.appendChild(nameCell);
         row.appendChild(categoryCell);
@@ -643,7 +640,10 @@ async function activateMenu(id, button) {
         "確定要啟用這項餐點嗎？"
     );
 
-    if (!confirmed) return;
+    if (!confirmed) {
+        button.checked = false;
+        return;
+    }
 
     try {
 
@@ -671,6 +671,7 @@ async function activateMenu(id, button) {
         console.error("Activate menu error:", error);
 
         button.disabled = false;
+        button.checked = false;
 
         showMessage(
             menuListMessage,
@@ -691,7 +692,10 @@ async function deactivateMenu(id, button) {
         "確定要停用這項餐點嗎？"
     );
 
-    if (!confirmed) return;
+    if (!confirmed) {
+        button.checked = true;
+        return;
+    }
 
     try {
 
@@ -716,6 +720,7 @@ async function deactivateMenu(id, button) {
         console.error("Deactivate menu error:", error);
 
         button.disabled = false;
+        button.checked = true;
 
         showMessage(
             menuListMessage,

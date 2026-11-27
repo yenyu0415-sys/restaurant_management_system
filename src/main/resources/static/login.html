@@ -282,7 +282,7 @@
         <main class="login-body">
 
             <div class="login-title">
-                <h2>歡迎回來！</h2>
+                <h2>Diani's Portfolio</h2>
                 <p>請登入員工管理後台</p>
             </div>
 
@@ -293,7 +293,7 @@
                     aria-live="polite">
             </div>
 
-            <form id="loginForm" action="/login" method="post">
+            <form id="loginForm" action="/login" method="post" autocomplete="off">
 
                 <input
                         type="hidden"
@@ -314,7 +314,7 @@
                             name="employeeId"
                             inputmode="numeric"
                             pattern="[0-9]+"
-                            autocomplete="username"
+                            autocomplete="off"
                             placeholder="請輸入員工編號"
                             required
                     >
@@ -331,7 +331,7 @@
                             type="password"
                             id="password"
                             name="password"
-                            autocomplete="current-password"
+                            autocomplete="new-password"
                             placeholder="請輸入登入密碼"
                             required
                     >
@@ -368,6 +368,16 @@
     const csrfTokenInput = document.getElementById("csrfToken");
     const loginButton = document.getElementById("loginButton");
     const loginMessage = document.getElementById("loginMessage");
+    const employeeIdInput = document.getElementById("employeeId");
+    const passwordInput = document.getElementById("password");
+
+    function clearLoginCredentials() {
+        employeeIdInput.value = "";
+        passwordInput.value = "";
+    }
+
+    clearLoginCredentials();
+    window.addEventListener("pageshow", clearLoginCredentials);
 
     let csrfReady = false;
     let submitting = false;

@@ -81,6 +81,13 @@
             font-weight: bold;
             color: #263547;
         }
+        .unpaid-bill-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        .unpaid-bill-table th, .unpaid-bill-table td { padding: 10px; border-bottom: 1px solid #F0E6DC; text-align: left; }
+        .unpaid-bill-table th { background: #FFF3E8; color: #263547; }
+        .unpaid-bill-actions { display: flex; gap: 6px; align-items: center; }
+        .unpaid-bill-actions select { min-width: 120px; }
+        .unpaid-bill-actions button { padding: 7px 10px; border: 0; border-radius: 6px; background: #E87524; color: white; cursor: pointer; }
+        .unpaid-bill-actions button:disabled { opacity: .55; cursor: wait; }
     </style>
 </head>
 
@@ -235,6 +242,14 @@
                 class="payment-total"
         ></div>
 
+    </section>
+
+    <section class="welcome-section">
+        <h2>未付款帳單</h2>
+        <p>顧客離席時登記的欠款會列在這裡；收到補付款後，可在此更新帳單狀態。</p>
+        <p id="unpaidBillCount">未付款帳單載入中…</p>
+        <div id="unpaidBillList">載入中…</div>
+        <p id="unpaidBillError" class="payment-error" role="alert"></p>
     </section>
 
 </main>
@@ -1033,6 +1048,105 @@
     // 初始載入
     // =========================
 
+    async function loadUnpaidBills() {
+        const count = document.getElementById('unpaidBillCount');
+        const list = document.getElementById('unpaidBillList');
+        const error = document.getElementById('unpaidBillError');
+        try {
+            const response = await fetch('/unpaid-bills', { credentials: 'same-origin' });
+            if (!response.ok) throw new Error(`未付款帳單載入失敗（HTTP ${response.status}）`);
+            const bills = await response.json();
+            const tablesResponse = await fetch('/dining-tables', { credentials: 'same-origin' });
+            const tables = tablesResponse.ok ? await tablesResponse.json() : [];
+            const tableNumbers = new Map(tables.map(table => [Number(table.tableId), table.tableNumber]));
+
+            count.textContent = `未付款帳單：${bills.length} 筆`;
+            list.replaceChildren();
+            error.textContent = '';
+            if (bills.length === 0) {
+                list.textContent = '目前沒有未付款帳單。';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'unpaid-bill-table';
+            const thead = document.createElement('thead');
+            const header = document.createElement('tr');
+            ['帳單編號', '桌位', '用餐時段', '欠款金額', '登記時間', '補付款'].forEach(label => {
+                const th = document.createElement('th');
+                th.textContent = label;
+                header.appendChild(th);
+            });
+            thead.appendChild(header);
+            const tbody = document.createElement('tbody');
+
+            bills.forEach(bill => {
+                const row = document.createElement('tr');
+                const session = bill.diningSession || {};
+                const values = [
+                    bill.billId,
+                    tableNumbers.get(Number(session.tableId)) || `桌位 #${session.tableId ?? '-'}`,
+                    session.sessionId ?? '-',
+                    formatAmount(bill.amount),
+                    String(bill.createdAt ?? '').replace('T', ' ') || '-'
+                ];
+                values.forEach(value => {
+                    const td = document.createElement('td');
+                    td.textContent = String(value);
+                    row.appendChild(td);
+                });
+
+                const actionCell = document.createElement('td');
+                const actions = document.createElement('div');
+                actions.className = 'unpaid-bill-actions';
+                const method = document.createElement('select');
+                method.setAttribute('aria-label', `帳單 ${bill.billId} 的補付款方式`);
+                [['CASH', '現金'], ['CARD', '刷卡'], ['MOBILE_PAY', '行動支付']].forEach(([value, label]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = label;
+                    method.appendChild(option);
+                });
+                const paidButton = document.createElement('button');
+                paidButton.type = 'button';
+                paidButton.textContent = '登記已收款';
+                paidButton.addEventListener('click', async () => {
+                    if (!confirm(`確認帳單 #${bill.billId} 已收到 ${formatAmount(bill.amount)} 款項嗎？`)) return;
+                    paidButton.disabled = true;
+                    try {
+                        const paidResponse = await fetch(
+                            `/unpaid-bills/${bill.billId}/pay?paymentMethod=${encodeURIComponent(method.value)}`,
+                            { method: 'PATCH', headers: { 'X-XSRF-TOKEN': csrfToken }, credentials: 'same-origin' }
+                        );
+                        if (!paidResponse.ok) {
+                            const responseText = await paidResponse.text();
+                            let message = responseText || `補付款登記失敗（HTTP ${paidResponse.status}）`;
+                            try { const data = JSON.parse(responseText); message = data.message || data.error || message; } catch {}
+                            throw new Error(message);
+                        }
+                        showPaymentMessage(`帳單 #${bill.billId} 已登記收款。`, 'success');
+                        await loadUnpaidBills();
+                    } catch (payError) {
+                        showPaymentMessage(payError.message, 'error');
+                    } finally {
+                        paidButton.disabled = false;
+                    }
+                });
+                actions.append(method, paidButton);
+                actionCell.appendChild(actions);
+                row.appendChild(actionCell);
+                tbody.appendChild(row);
+            });
+
+            table.append(thead, tbody);
+            list.appendChild(table);
+        } catch (loadError) {
+            count.textContent = '未付款帳單載入失敗';
+            list.replaceChildren();
+            error.textContent = loadError.message;
+        }
+    }
+
     async function initializePaymentPage() {
 
         initializeLogout();
@@ -1040,6 +1154,7 @@
         await loadOccupiedTables();
 
         await loadPayments();
+        await loadUnpaidBills();
     }
 
     initializePaymentPage();

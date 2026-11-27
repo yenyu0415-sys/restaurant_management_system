@@ -28,22 +28,19 @@ public class PaymentService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final DiningTableRepository diningTableRepository;
-    private final DiningSessionService diningSessionService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             DiningSessionRepository diningSessionRepository,
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            DiningTableRepository diningTableRepository,
-            DiningSessionService diningSessionService) {
+            DiningTableRepository diningTableRepository) {
 
         this.paymentRepository = paymentRepository;
         this.diningSessionRepository = diningSessionRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.diningTableRepository = diningTableRepository;
-        this.diningSessionService = diningSessionService;
     }
 
     // Get All Payments
@@ -159,9 +156,7 @@ public class PaymentService {
         // 11. Save Payment
         Payment savedPayment = paymentRepository.saveAndFlush(payment);
 
-        // 12. End Dining Session and Release Table
-        diningSessionService.endSession(sessionId);
-
+        // Payment completes the bill; staff still confirms departure separately.
         return savedPayment;
     }
 }

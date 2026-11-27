@@ -76,9 +76,9 @@ class PaymentServiceTest {
         verify(paymentRepository, times(1))
                 .saveAndFlush(any(Payment.class));
 
-        // Verify dining session is ended after payment
-        verify(diningSessionService, times(1))
-                .endSession(1L);
+        // Staff departure confirmation releases the table separately.
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -583,8 +583,8 @@ class PaymentServiceTest {
         assertEquals("CARD", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
 
-        verify(diningSessionService, times(1))
-                .endSession(1L);
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -599,8 +599,8 @@ class PaymentServiceTest {
         assertEquals("MOBILE_PAY", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
 
-        verify(diningSessionService, times(1))
-                .endSession(1L);
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -614,8 +614,8 @@ class PaymentServiceTest {
 
         assertEquals("CASH", result.getPaymentMethod());
 
-        verify(diningSessionService, times(1))
-                .endSession(1L);
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 

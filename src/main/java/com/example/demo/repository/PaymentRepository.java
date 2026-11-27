@@ -15,10 +15,20 @@ public interface PaymentRepository
         extends JpaRepository<Payment, Long> {
 
     // 確認該用餐 Session 是否已有付款紀錄
-    boolean existsByDiningSession(DiningSession diningSession);
+    boolean existsByDiningSession(
+            DiningSession diningSession
+    );
 
     // 查詢該用餐 Session 的付款筆數
-    long countByDiningSession(DiningSession diningSession);
+    long countByDiningSession(
+            DiningSession diningSession
+    );
+
+    // 確認該用餐 Session 是否已有指定付款狀態的紀錄
+    boolean existsByDiningSessionAndPaymentStatus(
+            DiningSession diningSession,
+            String paymentStatus
+    );
 
     // 計算指定日期區間內已完成的付款總額
     @Query("""

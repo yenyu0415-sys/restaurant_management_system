@@ -4,6 +4,7 @@ package com.example.demo.service;
 import com.example.demo.entity.DiningSession;
 import com.example.demo.entity.DiningSessionStatus;
 import com.example.demo.entity.DiningTable;
+
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
 import com.example.demo.repository.PaymentRepository;
@@ -18,10 +19,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class DiningSessionServiceTest {
+class DiningServiceTest {
 
     @Mock
     private DiningSessionRepository diningSessionRepository;
@@ -34,6 +36,10 @@ class DiningSessionServiceTest {
 
     @InjectMocks
     private DiningSessionService diningSessionService;
+
+    // =========================================
+    // END SESSION TEST
+    // =========================================
 
     @Test
     void endSession_WhenPaymentDoesNotExist_ShouldThrowException() {
@@ -49,7 +55,9 @@ class DiningSessionServiceTest {
         when(diningSessionRepository.findById(sessionId))
                 .thenReturn(Optional.of(session));
 
-        when(paymentRepository.existsByDiningSession(session))
+        // Updated: Check completed payment
+        when(paymentRepository.existsByDiningSessionAndPaymentStatus(
+                session, "COMPLETED"))
                 .thenReturn(false);
 
         // When & Then
@@ -64,17 +72,25 @@ class DiningSessionServiceTest {
                 exception.getMessage()
         );
 
-        // 세션과 테이블이 변경되지 않아야 함
+        // Session must remain unchanged
         assertEquals(DiningSessionStatus.ACTIVE, session.getStatus());
         assertNull(session.getEndedAt());
 
-        // 테이블 조회 및 변경이 일어나지 않아야 함
+        // Verify payment check
+        verify(paymentRepository)
+                .existsByDiningSessionAndPaymentStatus(session, "COMPLETED");
+
+        // Table must not be accessed or changed
         verify(diningTableRepository, never()).findById(tableId);
         verify(diningTableRepository, never()).save(any());
 
-        // 세션 저장도 발생하면 안 됨
+        // Session must not be saved
         verify(diningSessionRepository, never()).save(any());
     }
+
+    // =========================================
+    // START SESSION TEST
+    // =========================================
 
     @Test
     void startSession_WhenPreviousSessionIsCompleted_ShouldCreateNewSession() {

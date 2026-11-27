@@ -9,7 +9,6 @@ import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
 import com.example.demo.repository.PaymentRepository;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,26 +33,43 @@ public class DiningSessionService {
         this.paymentRepository = paymentRepository;
     }
 
-    // Get all dining sessions
+    // ========================================
+    // GET ALL DINING SESSIONS
+    // ========================================
+
+    @Transactional(readOnly = true)
     public List<DiningSession> getAllSessions() {
+
         return diningSessionRepository.findAll();
     }
 
-    // Get dining session by ID
+    // ========================================
+    // GET DINING SESSION BY ID
+    // ========================================
+
+    @Transactional(readOnly = true)
     public DiningSession getSessionById(Long id) {
+
         return diningSessionRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
-                                "Dining session not found: " + id));
+                                "Dining session not found: " + id
+                        )
+                );
     }
 
-    // Get active session by table ID
+    // ========================================
+    // GET ACTIVE SESSION BY TABLE ID
+    // ========================================
+
+    @Transactional(readOnly = true)
     public DiningSession getActiveSessionByTableId(Long tableId) {
 
         return diningSessionRepository
                 .findByTableIdAndStatus(
                         tableId,
-                        DiningSessionStatus.ACTIVE)
+                        DiningSessionStatus.ACTIVE
+                )
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "No active session found for table: " + tableId
@@ -61,47 +77,62 @@ public class DiningSessionService {
                 );
     }
 
-    // Start dining session
+    // ========================================
+    // START DINING SESSION
+    // ========================================
+
     @Transactional
     public DiningSession startSession(Long tableId, Integer guestCount) {
 
-        // Validate guest count
+        // 1. Validate guest count
         if (guestCount == null || guestCount <= 0) {
+
             throw new IllegalArgumentException(
-                    "Guest count must be greater than zero");
+                    "Guest count must be greater than zero"
+            );
         }
 
-        // Find table
+        // 2. Find table
         DiningTable table = diningTableRepository.findById(tableId)
                 .orElseThrow(() ->
-                        new RuntimeException("Table not found: " + tableId));
+                        new RuntimeException(
+                                "Table not found: " + tableId
+                        )
+                );
 
-        // Check table availability
+        // 3. Check table availability
         if (!"AVAILABLE".equals(table.getStatus())) {
+
             throw new IllegalArgumentException(
-                    "Table is not available");
+                    "Table is not available"
+            );
         }
 
-        // Check table capacity
+        // 4. Check table capacity
         if (guestCount > table.getCapacity()) {
+
             throw new IllegalArgumentException(
-                    "Guest count exceeds table capacity");
+                    "Guest count exceeds table capacity"
+            );
         }
 
-        // Check existing active session
+        // 5. Check existing active session
         boolean hasActiveSession =
                 diningSessionRepository.findAll().stream()
                         .anyMatch(session ->
                                 session.getTableId().equals(tableId)
                                         && session.getStatus()
-                                        == DiningSessionStatus.ACTIVE);
+                                        == DiningSessionStatus.ACTIVE
+                        );
 
         if (hasActiveSession) {
+
             throw new IllegalArgumentException(
-                    "Table already has an active session");
+                    "Table already has an active session"
+            );
         }
 
-        // Create new dining session
+        // 6. Create new dining session
         DiningSession session = new DiningSession();
 
         session.setTableId(tableId);
@@ -112,52 +143,82 @@ public class DiningSessionService {
         DiningSession savedSession =
                 diningSessionRepository.save(session);
 
-        // Update table status
+        // 7. Update table status
         table.setStatus("OCCUPIED");
+
         diningTableRepository.save(table);
 
         return savedSession;
     }
 
-    // Backward compatibility with the previous method
+    // ========================================
+    // BACKWARD COMPATIBILITY
+    // ========================================
+
     public DiningSession startSession(Long tableId) {
+
         return startSession(tableId, 1);
     }
 
-    // End dining session - Staff checkout
+    // ========================================
+    // END DINING SESSION
+    // STAFF CHECKOUT
+    // ========================================
+
     @Transactional
     public DiningSession endSession(Long id) {
 
+        // 1. Find dining session
         DiningSession session = getSessionById(id);
 
-        // Check active session
+        // 2. Check active session
         if (session.getStatus() != DiningSessionStatus.ACTIVE) {
+
             throw new IllegalArgumentException(
-                    "Dining session is not active");
+                    "Dining session is not active"
+            );
         }
 
-        // Check whether payment has been completed
+        // 3. Check completed payment
         boolean paymentCompleted =
-                paymentRepository.existsByDiningSession(session);
+                paymentRepository
+                        .existsByDiningSessionAndPaymentStatus(
+                                session,
+                                "COMPLETED"
+                        );
 
         if (!paymentCompleted) {
+
             throw new IllegalArgumentException(
-                    "Payment must be completed before checkout");
+                    "Payment must be completed before checkout"
+            );
         }
 
-        // Find table
+        // 4. Find dining table
         DiningTable table =
                 diningTableRepository.findById(session.getTableId())
                         .orElseThrow(() ->
-                                new RuntimeException("Table not found"));
+                                new RuntimeException(
+                                        "Table not found"
+                                )
+                        );
 
-        // End session
+        // 5. Verify table status
+        if (!"OCCUPIED".equals(table.getStatus())) {
+
+            throw new IllegalArgumentException(
+                    "Dining table is not occupied"
+            );
+        }
+
+        // 6. Complete dining session
         session.setEndedAt(LocalDateTime.now());
         session.setStatus(DiningSessionStatus.COMPLETED);
 
-        // Update table status
+        // 7. Release dining table
         table.setStatus("AVAILABLE");
 
+        // 8. Save changes
         diningTableRepository.save(table);
 
         return diningSessionRepository.save(session);

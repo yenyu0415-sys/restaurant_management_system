@@ -94,6 +94,7 @@ public class OrderService {
     }
 
     // Convert Order Entity To Response DTO
+    // Calculate subtotal using remaining quantity
     private OrderResponse convertToOrderResponse(Order order) {
 
         List<OrderItem> orderItems =
@@ -109,15 +110,26 @@ public class OrderService {
 
             BigDecimal unitPrice = item.getUnitPrice();
 
+            int quantity = item.getQuantity();
+
+            int cancelledQuantity =
+                    item.getCancelledQuantity();
+
+            int remainingQuantity =
+                    item.getRemainingQuantity();
+
             BigDecimal subtotal = unitPrice.multiply(
-                    BigDecimal.valueOf(item.getQuantity()));
+                    BigDecimal.valueOf(remainingQuantity));
 
             totalAmount = totalAmount.add(subtotal);
 
             OrderItemResponse itemResponse =
                     new OrderItemResponse(
+                            item.getOrderItemId(),
                             item.getMenu().getMenuName(),
-                            item.getQuantity(),
+                            quantity,
+                            cancelledQuantity,
+                            remainingQuantity,
                             unitPrice,
                             subtotal
                     );
@@ -137,11 +149,25 @@ public class OrderService {
     }
 
     // Delete Order
-    // Physical deletion - not used for normal cancellation
+    // Physical deletion is allowed only for cancelled orders
+    @Transactional
     public void deleteOrder(Long id) {
 
         Order order = getOrderEntityById(id);
 
+        if (order.getStatus() != OrderStatus.CANCELLED) {
+
+            throw new IllegalArgumentException(
+                    "Only cancelled orders can be deleted");
+        }
+
+        // Delete Order Items First
+        List<OrderItem> orderItems =
+                orderItemRepository.findByOrder_OrderId(id);
+
+        orderItemRepository.deleteAll(orderItems);
+
+        // Delete Order After Its Items
         orderRepository.delete(order);
     }
 
@@ -236,6 +262,9 @@ public class OrderService {
             orderItem.setOrder(savedOrder);
             orderItem.setMenu(menu);
             orderItem.setQuantity(itemRequest.getQuantity());
+
+            // Initial cancelled quantity
+            orderItem.setCancelledQuantity(0);
 
             // Save Menu Price At Order Time
             orderItem.setUnitPrice(

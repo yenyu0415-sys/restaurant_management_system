@@ -7,6 +7,7 @@ import com.example.demo.entity.OrderStatus;
 
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.OrderRepository;
+import com.example.demo.repository.PaymentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,50 +20,117 @@ public class OrderItemService {
 
     private final OrderItemRepository orderItemRepository;
     private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
 
     public OrderItemService(
             OrderItemRepository orderItemRepository,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository,
+            PaymentRepository paymentRepository) {
 
         this.orderItemRepository = orderItemRepository;
         this.orderRepository = orderRepository;
+        this.paymentRepository = paymentRepository;
     }
 
-    // 주문 상세 항목 저장
+    // Save Order Item
     public OrderItem saveOrderItem(OrderItem orderItem) {
         return orderItemRepository.save(orderItem);
     }
 
-    // 모든 주문 상세 항목 조회
+    // Get All Order Items
     public List<OrderItem> getAllOrderItems() {
         return orderItemRepository.findAll();
     }
 
-    // ID로 주문 상세 항목 조회
+    // Get Order Item By ID
     public OrderItem getOrderItemById(Long id) {
+
         return orderItemRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "OrderItem not found: " + id));
     }
 
-    // 주문 상세 항목 삭제
+    // Delete Order Item
+    @Transactional
     public void deleteOrderItem(Long id) {
+
         OrderItem orderItem = getOrderItemById(id);
+        Order order = orderItem.getOrder();
+
+        if (order.getStatus() != OrderStatus.PENDING
+                && order.getStatus() != OrderStatus.PREPARING) {
+
+            throw new IllegalArgumentException(
+                    "Only PENDING or PREPARING order items can be deleted");
+        }
+
+        if (paymentRepository.existsByDiningSession(
+                order.getDiningSession())) {
+
+            throw new IllegalArgumentException(
+                    "Paid order items cannot be deleted");
+        }
+
         orderItemRepository.delete(orderItem);
     }
 
-    // 특정 식사 세션의 취소되지 않은 주문 금액 조회
+    // Cancel Specific Order Item Quantity
+    @Transactional
+    public OrderItem cancelOrderItem(
+            Long id,
+            Integer cancelQuantity) {
+
+        if (cancelQuantity == null || cancelQuantity <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Cancel quantity must be greater than zero");
+        }
+
+        OrderItem orderItem = getOrderItemById(id);
+        Order order = orderItem.getOrder();
+
+        if (order.getStatus() != OrderStatus.PENDING
+                && order.getStatus() != OrderStatus.PREPARING) {
+
+            throw new IllegalArgumentException(
+                    "Only PENDING or PREPARING orders can be modified");
+        }
+
+        if (paymentRepository.existsByDiningSession(
+                order.getDiningSession())) {
+
+            throw new IllegalArgumentException(
+                    "Paid orders cannot be cancelled");
+        }
+
+        int remaining = orderItem.getRemainingQuantity();
+
+        if (cancelQuantity > remaining) {
+
+            throw new IllegalArgumentException(
+                    "Cancel quantity exceeds remaining quantity");
+        }
+
+        orderItem.setCancelledQuantity(
+                orderItem.getCancelledQuantity() + cancelQuantity);
+
+        return orderItemRepository.save(orderItem);
+    }
+
+    // Calculate Total Amount
     public BigDecimal getTotalAmount(Long sessionId) {
+
         return orderItemRepository.calculateTotalAmount(
                 sessionId,
                 OrderStatus.CANCELLED
         );
     }
 
-    // DB에서 실제 Order 조회
+    // Get Order By ID
     @Transactional(readOnly = true)
     public Order getOrderById(Long orderId) {
+
         return orderRepository.findById(orderId)
                 .orElseThrow(() ->
                         new RuntimeException(

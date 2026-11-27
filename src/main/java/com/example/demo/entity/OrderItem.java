@@ -1,7 +1,7 @@
+
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
-
 import java.math.BigDecimal;
 
 @Entity
@@ -26,6 +26,10 @@ public class OrderItem {
 
     @Column(nullable = false)
     private Integer quantity;
+
+    @Column(name = "cancelled_quantity", nullable = false,
+            columnDefinition = "INT NOT NULL DEFAULT 0")
+    private Integer cancelledQuantity = 0;
 
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
@@ -60,6 +64,18 @@ public class OrderItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public Integer getCancelledQuantity() {
+        return cancelledQuantity == null ? 0 : cancelledQuantity;
+    }
+
+    public void setCancelledQuantity(Integer cancelledQuantity) {
+        this.cancelledQuantity = cancelledQuantity;
+    }
+
+    public Integer getRemainingQuantity() {
+        return getQuantity() - getCancelledQuantity();
     }
 
     public BigDecimal getUnitPrice() {

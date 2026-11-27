@@ -14,10 +14,12 @@ import java.util.List;
 public interface OrderItemRepository
         extends JpaRepository<OrderItem, Long> {
 
-    // 특정 식사 세션의 취소되지 않은 주문 금액 계산
     @Query("""
         SELECT COALESCE(
-            SUM(oi.unitPrice * oi.quantity), 0
+            SUM(
+                oi.unitPrice *
+                (oi.quantity - COALESCE(oi.cancelledQuantity, 0))
+            ), 0
         )
         FROM OrderItem oi
         WHERE oi.order.diningSession.sessionId = :sessionId
@@ -28,6 +30,5 @@ public interface OrderItemRepository
             @Param("cancelledStatus") OrderStatus cancelledStatus
     );
 
-    // 특정 주문의 주문 상세 조회
     List<OrderItem> findByOrder_OrderId(Long orderId);
 }

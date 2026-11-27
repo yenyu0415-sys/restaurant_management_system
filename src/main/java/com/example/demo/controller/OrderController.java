@@ -4,8 +4,10 @@ package com.example.demo.controller;
 import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.OrderResponse;
 import com.example.demo.entity.Order;
+import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.OrderStatus;
 import com.example.demo.service.OrderService;
+import com.example.demo.service.OrderItemService;
 
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -17,57 +19,61 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderItemService orderItemService;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(
+            OrderService orderService,
+            OrderItemService orderItemService) {
+
         this.orderService = orderService;
+        this.orderItemService = orderItemService;
     }
 
-    // 전체 주문 조회
     @GetMapping
     public List<OrderResponse> getAllOrders() {
         return orderService.getAllOrders();
     }
 
-    // ID로 특정 주문 조회
     @GetMapping("/{id}")
-    public OrderResponse getOrderById(
-            @PathVariable Long id) {
-
+    public OrderResponse getOrderById(@PathVariable Long id) {
         return orderService.getOrderById(id);
     }
 
-    // 주문 등록
     @PostMapping
     public Order createOrder(
             @Valid @RequestBody CreateOrderRequest request) {
-
         return orderService.createOrder(request);
     }
 
-    // 주문 상태 변경
     @PatchMapping("/{id}/status")
     public Order updateOrderStatus(
             @PathVariable Long id,
             @RequestParam OrderStatus status) {
-
         return orderService.updateOrderStatus(id, status);
     }
 
-    // 주문 취소
     @PatchMapping("/{id}/cancel")
     public Order cancelOrder(@PathVariable Long id) {
         return orderService.cancelOrder(id);
     }
 
-    // 세션 ID로 주문 조회
+    @PatchMapping("/items/{orderItemId}/cancel")
+    public OrderItem cancelOrderItem(
+            @PathVariable Long orderItemId,
+            @RequestParam Integer quantity) {
+
+        return orderItemService.cancelOrderItem(
+                orderItemId,
+                quantity
+        );
+    }
+
     @GetMapping("/session/{sessionId}")
     public List<OrderResponse> getOrdersBySessionId(
             @PathVariable Long sessionId) {
-
         return orderService.getOrdersBySessionId(sessionId);
     }
 
-    // 주문 삭제
     @DeleteMapping("/{id}")
     public void deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);

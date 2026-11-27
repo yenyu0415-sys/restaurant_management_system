@@ -1,4 +1,3 @@
-
 package com.example.demo.service;
 
 import com.example.demo.dto.PaymentResponse;
@@ -29,19 +28,22 @@ public class PaymentService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final DiningTableRepository diningTableRepository;
+    private final DiningSessionService diningSessionService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             DiningSessionRepository diningSessionRepository,
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            DiningTableRepository diningTableRepository) {
+            DiningTableRepository diningTableRepository,
+            DiningSessionService diningSessionService) {
 
         this.paymentRepository = paymentRepository;
         this.diningSessionRepository = diningSessionRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.diningTableRepository = diningTableRepository;
+        this.diningSessionService = diningSessionService;
     }
 
     // Get All Payments
@@ -62,7 +64,6 @@ public class PaymentService {
     }
 
     // Create Payment
-    // Payment completion does NOT release the dining table
     @Transactional
     public Payment createPayment(Long sessionId, String paymentMethod) {
 
@@ -156,8 +157,11 @@ public class PaymentService {
         payment.setPaidAt(now);
 
         // 11. Save Payment
-        // DiningSession remains ACTIVE
-        // DiningTable remains OCCUPIED
-        return paymentRepository.saveAndFlush(payment);
+        Payment savedPayment = paymentRepository.saveAndFlush(payment);
+
+        // 12. End Dining Session and Release Table
+        diningSessionService.endSession(sessionId);
+
+        return savedPayment;
     }
 }

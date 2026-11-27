@@ -1,4 +1,3 @@
-
 package com.example.demo;
 
 import com.example.demo.entity.DiningSessionStatus;
@@ -14,6 +13,7 @@ import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
 
 import com.example.demo.service.PaymentService;
+import com.example.demo.service.DiningSessionService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,6 +48,10 @@ class PaymentServiceTest {
     @Mock
     private DiningTableRepository diningTableRepository;
 
+    // Newly added Mock
+    @Mock
+    private DiningSessionService diningSessionService;
+
     @InjectMocks
     private PaymentService paymentService;
 
@@ -60,7 +64,7 @@ class PaymentServiceTest {
     @Test
     void createPayment_success() {
 
-        DiningSession session = prepareSuccessfulPayment(1L);
+        prepareSuccessfulPayment(1L);
 
         Payment result = paymentService.createPayment(1L, "CASH");
 
@@ -69,17 +73,12 @@ class PaymentServiceTest {
         assertEquals("CASH", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
 
-        // Payment is completed, but dining session remains active.
-        assertEquals(
-                DiningSessionStatus.ACTIVE,
-                session.getStatus()
-        );
-
-        // Session must not end automatically after payment.
-        assertNull(session.getEndedAt());
-
         verify(paymentRepository, times(1))
                 .saveAndFlush(any(Payment.class));
+
+        // Verify dining session is ended after payment
+        verify(diningSessionService, times(1))
+                .endSession(1L);
     }
 
 
@@ -102,6 +101,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -128,6 +130,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -163,6 +168,9 @@ class PaymentServiceTest {
                         anyLong(),
                         any(OrderStatus.class)
                 );
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -192,6 +200,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -235,6 +246,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -278,6 +292,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -325,6 +342,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -377,6 +397,9 @@ class PaymentServiceTest {
                 .saveAndFlush(any(Payment.class));
 
         assertEquals("AVAILABLE", table.getStatus());
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -420,6 +443,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -455,6 +481,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -490,6 +519,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -534,6 +566,9 @@ class PaymentServiceTest {
 
         verify(paymentRepository, never())
                 .saveAndFlush(any(Payment.class));
+
+        verify(diningSessionService, never())
+                .endSession(anyLong());
     }
 
 
@@ -547,6 +582,9 @@ class PaymentServiceTest {
 
         assertEquals("CARD", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
+
+        verify(diningSessionService, times(1))
+                .endSession(1L);
     }
 
 
@@ -560,6 +598,9 @@ class PaymentServiceTest {
 
         assertEquals("MOBILE_PAY", result.getPaymentMethod());
         assertEquals("COMPLETED", result.getPaymentStatus());
+
+        verify(diningSessionService, times(1))
+                .endSession(1L);
     }
 
 
@@ -572,6 +613,9 @@ class PaymentServiceTest {
         Payment result = paymentService.createPayment(1L, " CASH ");
 
         assertEquals("CASH", result.getPaymentMethod());
+
+        verify(diningSessionService, times(1))
+                .endSession(1L);
     }
 
 

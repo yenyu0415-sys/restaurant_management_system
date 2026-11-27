@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>員工登入｜餐廳管理系統</title>
+
+    <style>
+        :root {
+            --orange: #E87524;
+            --orange-dark: #CF6018;
+            --navy: #263547;
+            --navy-light: #34475D;
+            --cream: #FFF8F1;
+            --white: #FFFFFF;
+            --text: #263547;
+            --muted: #7B8490;
+            --border: #F0E6DC;
+            --danger: #D9534F;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 24px;
+
+            font-family:
+                    "Noto Sans TC",
+                    "Microsoft JhengHei",
+                    sans-serif;
+
+            color: var(--text);
+            background:
+                    linear-gradient(
+                            135deg,
+                            #FFF8F1 0%,
+                            #F9EDE1 100%
+                    );
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .login-card {
+            overflow: hidden;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 22px;
+
+            box-shadow:
+                    0 15px 45px rgba(38, 53, 71, 0.12);
+        }
+
+        .login-header {
+            padding: 34px 28px;
+
+            text-align: center;
+
+            color: var(--white);
+            background: var(--navy);
+        }
+
+        .brand-icon {
+            width: 54px;
+            height: 54px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin: 0 auto 15px;
+
+            color: var(--white);
+            background: var(--orange);
+
+            border-radius: 16px;
+
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .login-header h1 {
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .login-header p {
+            color: #DCE3EA;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+        }
+
+        .login-body {
+            padding: 34px 30px 30px;
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-title h2 {
+            color: var(--navy);
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .login-title p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: var(--navy);
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            min-height: 47px;
+
+            padding: 12px 14px;
+
+            color: var(--text);
+            background: #FFFFFF;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            font-size: 14px;
+
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            border-color: var(--orange);
+
+            box-shadow:
+                    0 0 0 3px rgba(232, 117, 36, 0.12);
+        }
+
+        input::placeholder {
+            color: #B0B6BD;
+        }
+
+        .login-button {
+            width: 100%;
+            min-height: 48px;
+
+            margin-top: 7px;
+
+            color: #FFFFFF;
+            background: var(--orange);
+
+            border: none;
+            border-radius: 9px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .login-button:hover {
+            background: var(--orange-dark);
+            transform: translateY(-2px);
+        }
+
+        .login-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-message {
+            display: none;
+
+            padding: 12px 14px;
+            margin-bottom: 20px;
+
+            color: var(--danger);
+            background: #FCEAEA;
+
+            border: 1px solid #F5CDCD;
+            border-radius: 8px;
+
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .login-message.show {
+            display: block;
+        }
+
+        .login-footer {
+            margin-top: 27px;
+
+            text-align: center;
+
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .login-note {
+            margin-top: 18px;
+
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .login-header {
+                padding: 29px 20px;
+            }
+
+            .login-body {
+                padding: 28px 22px;
+            }
+
+            .login-header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <!-- Header -->
+        <header class="login-header">
+
+            <div class="brand-icon" aria-hidden="true">
+                R
+            </div>
+
+            <h1>餐廳管理系統</h1>
+
+            <p>RESTAURANT MANAGEMENT SYSTEM</p>
+
+        </header>
+
+        <!-- Login Form -->
+        <main class="login-body">
+
+            <div class="login-title">
+                <h2>歡迎回來！</h2>
+                <p>請登入員工管理後台</p>
+            </div>
+
+            <div
+                    id="loginMessage"
+                    class="login-message"
+                    role="alert"
+                    aria-live="polite">
+            </div>
+
+            <form id="loginForm" action="/login" method="post">
+
+                <input
+                        type="hidden"
+                        id="csrfToken"
+                        name="_csrf"
+                        value=""
+                >
+
+                <div class="form-group">
+
+                    <label for="employeeId">
+                        員工編號
+                    </label>
+
+                    <input
+                            type="text"
+                            id="employeeId"
+                            name="employeeId"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            autocomplete="username"
+                            placeholder="請輸入員工編號"
+                            required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        登入密碼
+                    </label>
+
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            placeholder="請輸入登入密碼"
+                            required
+                    >
+
+                </div>
+
+                <button
+                        type="submit"
+                        id="loginButton"
+                        class="login-button"
+                        disabled>
+                    載入登入驗證中...
+                </button>
+
+            </form>
+
+            <p class="login-note">
+                請使用已啟用的員工帳號登入。
+            </p>
+
+            <div class="login-footer">
+                Restaurant Management System<br>
+                員工管理後台
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+    const loginForm = document.getElementById("loginForm");
+    const csrfTokenInput = document.getElementById("csrfToken");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    let csrfReady = false;
+    let submitting = false;
+
+    function showMessage(message) {
+        loginMessage.textContent = message;
+        loginMessage.classList.add("show");
+    }
+
+    async function loadCsrfToken() {
+        try {
+            const response = await fetch("/csrf", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("無法取得登入驗證資訊。");
+            }
+
+            const data = await response.json();
+
+            if (!data.token) {
+                throw new Error("登入驗證資訊不存在。");
+            }
+
+            csrfTokenInput.value = data.token;
+
+            csrfReady = true;
+
+            loginButton.disabled = false;
+            loginButton.textContent = "登入系統";
+
+        } catch (error) {
+            console.error("CSRF token error:", error);
+
+            loginButton.disabled = true;
+            loginButton.textContent = "暫時無法登入";
+
+            showMessage(
+                "目前無法載入登入驗證資訊，請重新整理頁面後再試一次。"
+            );
+        }
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+
+        if (!csrfReady) {
+            event.preventDefault();
+            showMessage("登入驗證尚未完成，請稍後再試。");
+            return;
+        }
+
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+        loginButton.disabled = true;
+        loginButton.textContent = "登入處理中...";
+    });
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("error") === "true") {
+        showMessage(
+            "登入失敗。請確認員工編號與密碼，並確認帳號已啟用。"
+        );
+    }
+
+    if (params.get("logout") === "true") {
+        showMessage("您已成功登出。");
+        loginMessage.style.color = "#218653";
+        loginMessage.style.background = "#E7F6EE";
+        loginMessage.style.borderColor = "#C6E9D5";
+    }
+
+    loadCsrfToken();
+</script>
+
+</body>
+</html>

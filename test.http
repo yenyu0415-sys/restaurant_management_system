@@ -1,0 +1,6 @@
+
+### 1. Start dining session for 2 guests
+POST http://localhost:8080/dining-sessions/start/4?guestCount=2
+
+### 2. Check active dining session
+GET http://localhost:8080/dining-sessions/active/table/4

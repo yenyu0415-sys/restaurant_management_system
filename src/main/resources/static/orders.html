@@ -8,687 +8,890 @@
 
     <title>訂單管理｜餐廳管理系統</title>
 
-    <link rel="stylesheet" href="/css/style.css?v=10">
+    <link rel="stylesheet" href="/css/style.css?v=13">
 
     <style>
-        /* =========================
-           訂單操作按鈕
-        ========================= */
+        /* =====================================
+           1. HEADER
+        ===================================== */
 
-        .order-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 18px;
+        header {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 20px !important;
+            padding: 14px 24px !important;
+            background: #263547 !important;
+            min-height: 76px;
         }
 
-        .order-action-button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            background-color: #E87524;
-            color: white;
-            font-weight: bold;
+        .header-brand {
+            flex-shrink: 0;
+        }
+
+        .header-brand h1 {
+            color: #FFFFFF !important;
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .header-brand p {
+            color: #DCE3EA !important;
+            font-size: 11px;
+            margin: 3px 0 0;
+        }
+
+        header nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+            width: auto !important;
+            margin: 0 0 0 auto !important;
+            padding: 0 !important;
+        }
+
+        header nav a,
+        header nav .logout-form button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-height: 40px;
+            padding: 9px 15px !important;
+            background: #E87524 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #E87524 !important;
+            border-radius: 9px !important;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        header nav a:hover,
+        header nav .logout-form button:hover {
+            background: #D96519 !important;
+            border-color: #D96519 !important;
+            color: #FFFFFF !important;
+        }
+
+        header nav a.active {
+            background: #E87524 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #FFFFFF !important;
+            box-shadow: 0 2px 7px rgba(232,117,36,0.3);
+        }
+
+        .logout-form {
+            display: flex !important;
+            align-items: center !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .logout-form button {
             cursor: pointer;
-            transition: background-color 0.2s;
         }
 
-        .order-action-button:hover {
-            background-color: #cf641c;
-        }
-
-        .order-action-button:disabled {
-            background-color: #999;
+        .logout-form button:disabled {
+            opacity: 0.6;
             cursor: not-allowed;
         }
 
-        /* 取消訂單 */
+
+        /* =====================================
+           2. PAGE
+        ===================================== */
+
+        .orders-page {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .orders-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .orders-title h2 {
+            font-size: 26px;
+            margin-bottom: 3px;
+        }
+
+        .orders-title p {
+            font-size: 13px;
+        }
+
+        .orders-title-icon {
+            color: #E87524;
+            margin-right: 9px;
+        }
+
+
+        /* =====================================
+           3. SUMMARY
+        ===================================== */
+
+        .order-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .order-summary-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            background: #FFFFFF;
+            border: 1px solid #F0E6DC;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .summary-icon {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #FFF0E5;
+            color: #E87524;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .summary-icon.pending {
+            background: #FFF5DF;
+            color: #B17A16;
+        }
+
+        .summary-icon.preparing {
+            background: #EAF3FA;
+            color: #4285B4;
+        }
+
+        .summary-icon.completed {
+            background: #E7F6EE;
+            color: #2E9D68;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #7B8490;
+        }
+
+        .summary-number {
+            font-size: 23px;
+            font-weight: 800;
+            color: #263547;
+            line-height: 1.3;
+        }
+
+
+        /* =====================================
+           4. TOOLBAR
+        ===================================== */
+
+        .order-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .order-toolbar select {
+            width: 155px;
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .order-search {
+            width: 270px;
+            min-height: 40px;
+            padding: 8px 13px;
+            font-size: 13px;
+        }
+
+        .refresh-button {
+            margin-left: auto;
+            min-height: 40px;
+            padding: 8px 17px;
+            background: #E87524;
+            color: #FFFFFF;
+        }
+
+
+        /* =====================================
+           5. ORDER GRID
+        ===================================== */
+
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-auto-rows: 1fr;
+            gap: 15px;
+            align-items: stretch;
+        }
+
+
+        /* =====================================
+           6. ORDER CARD
+        ===================================== */
+
+        .order-grid > .order-card {
+            width: 100%;
+            height: 100%;
+            min-height: 246px;
+            margin: 0;
+            padding: 0;
+            align-self: stretch;
+            position: relative;
+            top: 0;
+            transform: none;
+            box-sizing: border-box;
+            background: #FFFFFF;
+            border: 1px solid #EADDD2;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(38,53,71,0.07);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .order-grid > .order-card:hover {
+            transform: none;
+            box-shadow: 0 7px 18px rgba(38,53,71,0.12);
+        }
+
+        .order-card-header {
+            background: #E87524;
+            color: #FFFFFF;
+            min-height: 43px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .order-card-header h3 {
+            color: #FFFFFF;
+            font-size: 14px;
+            margin: 0;
+        }
+
+
+        /* =====================================
+           7. STATUS
+        ===================================== */
+
+        .order-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #FFF0B8;
+            color: #805600;
+        }
+
+        .status-preparing {
+            background: #D8EDFF;
+            color: #176AA7;
+        }
+
+        .status-completed {
+            background: #D8F4E3;
+            color: #16804D;
+        }
+
+        .status-cancelled {
+            background: #FCE2E2;
+            color: #B83232;
+        }
+
+
+        /* =====================================
+           8. CARD BODY
+        ===================================== */
+
+        .order-card-body {
+            padding: 11px 13px 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            box-sizing: border-box;
+        }
+
+        .order-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #F0E6DC;
+            flex-shrink: 0;
+        }
+
+        .meta-item {
+            font-size: 12px;
+            color: #263547;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-icon {
+            color: #E87524;
+            font-weight: 800;
+            margin-right: 4px;
+        }
+
+
+        /* =====================================
+           9. ORDER ITEMS
+        ===================================== */
+
+        .order-items {
+            padding: 9px 0;
+            min-height: 65px;
+            flex: 1 1 auto;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .item-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .item-price {
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .no-items {
+            color: #7B8490;
+            font-size: 12px;
+        }
+
+
+        /* =====================================
+           10. TOTAL
+        ===================================== */
+
+        .order-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            min-height: 44px;
+            padding: 8px 0;
+            box-sizing: border-box;
+            border-top: 1px solid #F0E6DC;
+            border-bottom: 1px solid #F0E6DC;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .order-total-amount {
+            color: #E87524;
+            font-size: 17px;
+        }
+
+
+        /* =====================================
+           11. FOOTER / ACTIONS
+        ===================================== */
+
+        .order-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 38px;
+            gap: 7px;
+            padding-top: 9px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .order-time {
+            font-size: 10px;
+            color: #7B8490;
+        }
+
+        .order-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .order-actions button {
+            min-height: 31px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .start-button,
+        .complete-button {
+            background: #E87524;
+            color: #FFFFFF;
+        }
+
         .cancel-button {
-            background-color: #dc3545;
+            background: #FFFFFF;
+            color: #263547;
+            border: 1px solid #D6DCE2;
         }
 
-        .cancel-button:hover {
-            background-color: #bd2635;
-        }
-
-        /* 刪除訂單 */
         .delete-button {
-            background-color: #263547;
+            background: #263547;
+            color: #FFFFFF;
         }
 
-        .delete-button:hover {
-            background-color: #172330;
+
+        /* =====================================
+           12. MESSAGES
+        ===================================== */
+
+        .order-message {
+            display: none;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            font-size: 13px;
         }
 
-        .order-error {
-            color: #dc3545;
+        .order-message.error {
+            display: block;
+            background: #FCEAEA;
+            color: #D9534F;
+        }
+
+        .order-message.success {
+            display: block;
+            background: #E7F6EE;
+            color: #2E9D68;
         }
 
         .order-empty {
-            padding: 20px;
+            grid-column: 1 / -1;
+            padding: 35px 15px;
+            background: #FFFFFF;
+            border: 1px dashed #F0E6DC;
+            border-radius: 12px;
             text-align: center;
-            color: #777;
+            color: #7B8490;
         }
+
+
+        /* =====================================
+           13. RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 1200px) {
+
+            .order-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            header {
+                flex-wrap: wrap !important;
+            }
+
+            header nav {
+                flex-wrap: wrap !important;
+                width: 100% !important;
+                justify-content: flex-start !important;
+                margin-left: 0 !important;
+            }
+        }
+
+        @media (max-width: 900px) {
+
+            .order-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .order-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            header {
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
+
+            header nav {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100% !important;
+            }
+
+            header nav a,
+            .logout-form,
+            .logout-form button {
+                width: 100% !important;
+            }
+
+            .order-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .order-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .order-toolbar select,
+            .order-search {
+                width: 100%;
+            }
+
+            .refresh-button {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .orders-title h2 {
+                font-size: 22px;
+            }
+        }
+
     </style>
+
+    <!-- 주문 기능 JavaScript -->
+    <script src="/js/orders.js?v=3" defer></script>
+
 </head>
+
 
 <body>
 
-<!-- =========================
-     頁首
-========================= -->
+<!-- =====================================
+     HEADER
+===================================== -->
 
 <header>
 
-    <h1>餐廳管理系統</h1>
+    <div class="header-brand">
+        <h1>餐廳管理系統</h1>
+        <p class="header-subtitle">員工管理後台</p>
+    </div>
 
-    <p>員工管理後台</p>
+    <nav aria-label="主要導覽">
 
-    <nav>
         <a href="/index.html">儀表板</a>
+
         <a href="/menu.html">餐點管理</a>
+
         <a href="/tables.html">桌位管理</a>
-        <a href="/orders.html" class="active" aria-current="page">訂單管理</a>
+
+        <a href="/orders.html"
+           class="active"
+           aria-current="page">
+            訂單管理
+        </a>
+
         <a href="/payments.html">付款管理</a>
+
+        <form id="logoutForm"
+              action="/logout"
+              method="post"
+              class="logout-form">
+
+            <input type="hidden"
+                   id="logoutCsrfToken"
+                   name="_csrf"
+                   value="">
+
+            <button type="submit"
+                    id="logoutButton"
+                    disabled>
+                載入中...
+            </button>
+
+        </form>
+
     </nav>
 
 </header>
 
 
-<!-- =========================
-     主要內容
-========================= -->
+<!-- =====================================
+     MAIN
+===================================== -->
 
-<main>
+<main class="orders-page">
 
-    <section class="welcome-section">
+    <section class="orders-heading">
 
-        <h2>訂單管理</h2>
+        <div class="orders-title">
 
-        <p>在此查看及管理餐廳訂單。</p>
+            <h2>
+                <span class="orders-title-icon">▤</span>
+                訂單管理
+            </h2>
+
+            <p>查看與處理顧客訂單</p>
+
+        </div>
 
     </section>
 
 
-    <section class="welcome-section">
+    <!-- SUMMARY -->
 
-        <h2>訂單列表</h2>
+    <section class="order-summary">
 
-        <p id="orderCount">訂單載入中...</p>
+        <div class="order-summary-card">
 
-        <div id="orderList">
-            載入中...
+            <div class="summary-icon">▤</div>
+
+            <div>
+                <div class="summary-label">總訂單</div>
+                <div class="summary-number" id="totalOrders">0</div>
+            </div>
+
         </div>
 
-        <p
-                id="errorMessage"
-                class="order-error"
-                role="alert">
-        </p>
+
+        <div class="order-summary-card">
+
+            <div class="summary-icon pending">⌛</div>
+
+            <div>
+                <div class="summary-label">待備餐</div>
+                <div class="summary-number" id="pendingOrders">0</div>
+            </div>
+
+        </div>
+
+
+        <div class="order-summary-card">
+
+            <div class="summary-icon preparing">♨</div>
+
+            <div>
+                <div class="summary-label">準備中</div>
+                <div class="summary-number" id="preparingOrders">0</div>
+            </div>
+
+        </div>
+
+
+        <div class="order-summary-card">
+
+            <div class="summary-icon completed">✓</div>
+
+            <div>
+                <div class="summary-label">已完成</div>
+                <div class="summary-number" id="completedOrders">0</div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FILTER -->
+
+    <section class="order-toolbar">
+
+        <div class="filter-group">
+
+            <label for="statusFilter">訂單狀態：</label>
+
+            <select id="statusFilter">
+
+                <option value="ALL">全部</option>
+
+                <option value="PENDING">待備餐</option>
+
+                <option value="PREPARING">準備中</option>
+
+                <option value="COMPLETED">已完成</option>
+
+                <option value="CANCELLED">已取消</option>
+
+            </select>
+
+        </div>
+
+
+        <input type="search"
+               id="orderSearch"
+               class="order-search"
+               placeholder="搜尋訂單編號..."
+               aria-label="搜尋訂單編號">
+
+
+        <button type="button"
+                class="refresh-button"
+                id="refreshButton">
+
+            ↻ 重新整理
+
+        </button>
+
+    </section>
+
+
+    <!-- MESSAGE -->
+
+    <div id="orderMessage"
+         class="order-message"
+         role="status"
+         aria-live="polite">
+    </div>
+
+
+    <!-- ORDER LIST -->
+
+    <section>
+
+        <div id="orderCount"
+             style="font-size:12px;color:#7B8490;margin-bottom:12px;">
+
+            訂單載入中...
+
+        </div>
+
+
+        <div id="orderList" class="order-grid">
+
+            <div class="order-empty">
+                正在載入訂單資料...
+            </div>
+
+        </div>
 
     </section>
 
 </main>
 
 
+<!-- =====================================
+     LOGOUT / CSRF
+===================================== -->
+
 <script>
 
-    // ========================================
-    // 格式化金額
-    // ========================================
+    const logoutForm =
+        document.getElementById('logoutForm');
 
-    function formatAmount(amount) {
+    const logoutToken =
+        document.getElementById('logoutCsrfToken');
 
-        const value = Number(amount);
-
-        if (!Number.isFinite(value)) {
-            return 'NT$ 0';
-        }
-
-        return `NT$ ${value.toLocaleString('en-US', {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 2
-        })}`;
-    }
+    const logoutButton =
+        document.getElementById('logoutButton');
 
 
-    // ========================================
-    // 取得 API 錯誤訊息
-    // ========================================
-
-    async function getErrorMessage(response, defaultMessage) {
+    async function initializeLogout() {
 
         try {
 
-            const errorData = await response.json();
-
-            if (errorData.message) {
-                return errorData.message;
-            }
-
-            if (errorData.error) {
-                return errorData.error;
-            }
-
-        } catch (error) {
-            // 使用預設錯誤訊息
-        }
-
-        return defaultMessage;
-    }
-
-
-    // ========================================
-    // 更新訂單狀態
-    // ========================================
-
-    async function updateOrderStatus(orderId, nextStatus, button) {
-
-        const statusLabels = {
-            PREPARING: '備餐中',
-            COMPLETED: '已完成'
-        };
-
-        const statusLabel = statusLabels[nextStatus] || nextStatus;
-
-        const confirmed = confirm(
-            `確定要將訂單 #${orderId} 更新為「${statusLabel}」嗎？`
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = '更新中...';
-
-        try {
-
-            const response = await fetch(
-                `/orders/${orderId}/status?status=${encodeURIComponent(nextStatus)}`,
-                {
-                    method: 'PATCH'
-                }
-            );
-
-            if (!response.ok) {
-
-                const message = await getErrorMessage(
-                    response,
-                    '更新訂單狀態失敗。'
-                );
-
-                throw new Error(message);
-            }
-
-            alert(`訂單 #${orderId} 已更新為「${statusLabel}」。`);
-
-            await loadOrders();
-
-        } catch (error) {
-
-            console.error('更新訂單狀態時發生錯誤：', error);
-
-            alert(error.message);
-
-            button.disabled = false;
-
-            button.textContent =
-                nextStatus === 'PREPARING'
-                    ? '開始備餐'
-                    : '完成訂單';
-        }
-    }
-
-
-    // ========================================
-    // 取消訂單
-    // 保留訂單資料，只修改狀態
-    // ========================================
-
-    async function cancelOrder(orderId, button) {
-
-        const confirmed = confirm(
-            `確定要取消訂單 #${orderId} 嗎？\n\n取消後仍會保留訂單記錄。`
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = '取消中...';
-
-        try {
-
-            const response = await fetch(
-                `/orders/${orderId}/cancel`,
-                {
-                    method: 'PATCH'
-                }
-            );
-
-            if (!response.ok) {
-
-                const message = await getErrorMessage(
-                    response,
-                    '取消訂單失敗，請確認訂單狀態。'
-                );
-
-                throw new Error(message);
-            }
-
-            alert(`訂單 #${orderId} 已取消。`);
-
-            await loadOrders();
-
-        } catch (error) {
-
-            console.error('取消訂單時發生錯誤：', error);
-
-            alert(error.message);
-
-            button.disabled = false;
-            button.textContent = '取消訂單';
-        }
-    }
-
-
-    // ========================================
-    // 刪除訂單
-    // 只有 CANCELLED 訂單可以刪除
-    // ========================================
-
-    async function deleteOrder(orderId, button) {
-
-        const confirmed = confirm(
-            `確定要永久刪除訂單 #${orderId} 嗎？\n\n` +
-            `此操作會一併刪除該訂單的餐點明細，且無法復原！`
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = '刪除中...';
-
-        try {
-
-            const response = await fetch(
-                `/orders/${orderId}`,
-                {
-                    method: 'DELETE'
-                }
-            );
-
-            if (!response.ok) {
-
-                const message = await getErrorMessage(
-                    response,
-                    '刪除訂單失敗。只有已取消的訂單可以刪除。'
-                );
-
-                throw new Error(message);
-            }
-
-            alert(`訂單 #${orderId} 已永久刪除。`);
-
-            await loadOrders();
-
-        } catch (error) {
-
-            console.error('刪除訂單時發生錯誤：', error);
-
-            alert(error.message);
-
-            button.disabled = false;
-            button.textContent = '刪除訂單';
-        }
-    }
-
-
-    // ========================================
-    // 建立操作按鈕
-    // ========================================
-
-    function createActionButton(text, className, clickHandler) {
-
-        const button = document.createElement('button');
-
-        button.type = 'button';
-
-        button.className =
-            `order-action-button ${className || ''}`.trim();
-
-        button.textContent = text;
-
-        button.addEventListener('click', clickHandler);
-
-        return button;
-    }
-
-
-    // ========================================
-    // 載入訂單
-    // ========================================
-
-    async function loadOrders() {
-
-        const orderList =
-            document.getElementById('orderList');
-
-        const orderCount =
-            document.getElementById('orderCount');
-
-        const errorMessage =
-            document.getElementById('errorMessage');
-
-        const statusLabels = {
-            PENDING: '待處理',
-            PREPARING: '備餐中',
-            COMPLETED: '已完成',
-            CANCELLED: '已取消'
-        };
-
-        orderCount.textContent = '訂單載入中...';
-
-        errorMessage.textContent = '';
-
-        try {
-
-            const response = await fetch('/orders');
-
-            if (!response.ok) {
-
-                throw new Error(
-                    await getErrorMessage(
-                        response,
-                        '無法載入訂單資料。'
-                    )
-                );
-            }
-
-            const orders = await response.json();
-
-            if (!Array.isArray(orders)) {
-                throw new Error('收到的訂單資料格式不正確。');
-            }
-
-            orderCount.textContent =
-                `訂單總數：${orders.length}`;
-
-            orderList.replaceChildren();
-
-            if (orders.length === 0) {
-
-                const emptyMessage = document.createElement('p');
-
-                emptyMessage.className = 'order-empty';
-
-                emptyMessage.textContent = '目前沒有訂單資料。';
-
-                orderList.appendChild(emptyMessage);
-
-                return;
-            }
-
-            const orderGrid = document.createElement('div');
-
-            orderGrid.className = 'order-grid';
-
-
-            // ========================================
-            // 逐筆建立訂單卡片
-            // ========================================
-
-            orders.forEach(order => {
-
-                const card = document.createElement('div');
-
-                card.className = 'order-card';
-
-
-                // -----------------------------
-                // 訂單標題
-                // -----------------------------
-
-                const header = document.createElement('div');
-
-                header.className = 'order-header';
-
-                const title = document.createElement('h3');
-
-                title.textContent =
-                    `訂單編號 #${order.orderId}`;
-
-                const status = document.createElement('span');
-
-                status.className =
-                    'order-status status-' +
-                    String(order.status || '').toLowerCase();
-
-                status.textContent =
-                    statusLabels[order.status] || '未知狀態';
-
-                header.appendChild(title);
-
-                header.appendChild(status);
-
-
-                // -----------------------------
-                // 訂單資訊
-                // -----------------------------
-
-                const info = document.createElement('div');
-
-                info.className = 'order-info';
-
-                const session = document.createElement('p');
-
-                session.textContent =
-                    `用餐時段編號：${order.sessionId}`;
-
-                const employee = document.createElement('p');
-
-                employee.textContent =
-                    `員工編號：${order.employeeId}`;
-
-                const orderTime = document.createElement('p');
-
-                orderTime.textContent =
-                    `訂單時間：${String(order.orderTime || '')
-                        .replace('T', ' ')}`;
-
-                info.appendChild(session);
-
-                info.appendChild(employee);
-
-                info.appendChild(orderTime);
-
-
-                // -----------------------------
-                // 訂單餐點
-                // -----------------------------
-
-                const itemsSection = document.createElement('div');
-
-                itemsSection.className = 'order-items';
-
-                const itemsTitle = document.createElement('h4');
-
-                itemsTitle.textContent = '訂單餐點';
-
-                itemsSection.appendChild(itemsTitle);
-
-                if (Array.isArray(order.items)) {
-
-                    order.items.forEach(item => {
-
-                        const itemRow = document.createElement('div');
-
-                        itemRow.className = 'order-item';
-
-                        const itemName = document.createElement('span');
-
-                        itemName.textContent =
-                            `${item.menuName} × ${item.quantity}`;
-
-                        const subtotal = document.createElement('span');
-
-                        subtotal.textContent =
-                            formatAmount(item.subtotal);
-
-                        itemRow.appendChild(itemName);
-
-                        itemRow.appendChild(subtotal);
-
-                        itemsSection.appendChild(itemRow);
-                    });
-                }
-
-
-                // -----------------------------
-                // 訂單總金額
-                // -----------------------------
-
-                const total = document.createElement('div');
-
-                total.className = 'order-total';
-
-                total.textContent =
-                    `訂單總金額：${formatAmount(order.totalAmount)}`;
-
-
-                // -----------------------------
-                // 操作按鈕
-                // -----------------------------
-
-                const actions = document.createElement('div');
-
-                actions.className = 'order-actions';
-
-
-                // 待處理訂單
-                if (order.status === 'PENDING') {
-
-                    const preparingButton = createActionButton(
-                        '開始備餐',
-                        '',
-                        () => updateOrderStatus(
-                            order.orderId,
-                            'PREPARING',
-                            preparingButton
-                        )
-                    );
-
-                    const cancelButton = createActionButton(
-                        '取消訂單',
-                        'cancel-button',
-                        () => cancelOrder(
-                            order.orderId,
-                            cancelButton
-                        )
-                    );
-
-                    actions.appendChild(preparingButton);
-
-                    actions.appendChild(cancelButton);
-                }
-
-
-                // 備餐中訂單
-                else if (order.status === 'PREPARING') {
-
-                    const completedButton = createActionButton(
-                        '完成訂單',
-                        '',
-                        () => updateOrderStatus(
-                            order.orderId,
-                            'COMPLETED',
-                            completedButton
-                        )
-                    );
-
-                    const cancelButton = createActionButton(
-                        '取消訂單',
-                        'cancel-button',
-                        () => cancelOrder(
-                            order.orderId,
-                            cancelButton
-                        )
-                    );
-
-                    actions.appendChild(completedButton);
-
-                    actions.appendChild(cancelButton);
-                }
-
-
-                // 已完成訂單
-                else if (order.status === 'COMPLETED') {
-
-                    // 已完成訂單保留記錄，不提供刪除按鈕
-                }
-
-
-                // 已取消訂單
-                else if (order.status === 'CANCELLED') {
-
-                    const deleteButton = createActionButton(
-                        '刪除訂單',
-                        'delete-button',
-                        () => deleteOrder(
-                            order.orderId,
-                            deleteButton
-                        )
-                    );
-
-                    actions.appendChild(deleteButton);
-                }
-
-
-                // -----------------------------
-                // 組合訂單卡片
-                // -----------------------------
-
-                card.appendChild(header);
-
-                card.appendChild(info);
-
-                card.appendChild(itemsSection);
-
-                card.appendChild(total);
-
-                if (actions.children.length > 0) {
-
-                    card.appendChild(actions);
-                }
-
-                orderGrid.appendChild(card);
+            const response = await fetch('/csrf', {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store'
             });
 
-            orderList.appendChild(orderGrid);
+            if (!response.ok) {
+                throw new Error('無法取得安全驗證資訊');
+            }
+
+            const data = await response.json();
+
+            if (!data.token) {
+                throw new Error('CSRF Token 不存在');
+            }
+
+            logoutToken.value = data.token;
+
+            logoutButton.disabled = false;
+            logoutButton.textContent = '登出';
 
         } catch (error) {
 
-            console.error('載入訂單時發生錯誤：', error);
+            console.error('Logout initialization error:', error);
 
-            orderCount.textContent = '無法載入訂單。';
+            logoutButton.disabled = true;
+            logoutButton.textContent = '暫時無法登出';
 
-            orderList.replaceChildren();
-
-            errorMessage.textContent =
-                error.message || '無法載入訂單資料，請稍後再試。';
         }
+
     }
 
 
-    // ========================================
-    // 初始載入
-    // ========================================
+    logoutForm.addEventListener('submit', () => {
 
-    loadOrders();
+        logoutButton.disabled = true;
+        logoutButton.textContent = '登出中...';
+
+    });
+
+
+    initializeLogout();
 
 </script>
 

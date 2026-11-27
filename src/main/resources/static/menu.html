@@ -8,7 +8,7 @@
 
     <title>餐點管理｜餐廳管理系統</title>
 
-    <link rel="stylesheet" href="/css/style.css?v=10">
+    <link rel="stylesheet" href="/css/style.css?v=14">
     <script src="/js/menu.js" defer></script>
 
     <style>
@@ -348,6 +348,23 @@
             付款管理
         </a>
 
+        <!-- LOGOUT -->
+        <form id="logoutForm" action="/logout" method="post">
+            <input
+                    type="hidden"
+                    id="logoutCsrfToken"
+                    name="_csrf"
+            >
+
+            <button
+                    type="submit"
+                    id="logoutButton"
+                    disabled
+            >
+                載入中...
+            </button>
+        </form>
+
     </nav>
 
 </header>
@@ -395,6 +412,7 @@
         <div class="menu-panel-header">
 
             <div>
+
                 <p class="section-kicker">
                     MENU MANAGEMENT
                 </p>
@@ -404,6 +422,7 @@
                 <p>
                     輸入餐點資訊，建立新的餐點項目。
                 </p>
+
             </div>
 
             <div class="menu-section-icon"
@@ -502,6 +521,7 @@
         <div class="menu-panel-header">
 
             <div>
+
                 <p class="section-kicker">
                     MENU CATALOG
                 </p>
@@ -511,6 +531,7 @@
                 <p>
                     查看、搜尋及管理餐廳餐點。
                 </p>
+
             </div>
 
             <div class="menu-section-icon"
@@ -701,6 +722,55 @@
     </p>
 
 </footer>
+
+
+<!-- ========================================
+     LOGOUT CSRF INITIALIZATION
+     ======================================== -->
+
+<script>
+
+    async function initializeLogout() {
+
+        const button =
+            document.getElementById("logoutButton");
+
+        try {
+
+            const response = await fetch("/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("CSRF error");
+            }
+
+            const data = await response.json();
+
+            if (!data.token) {
+                throw new Error("Missing token");
+            }
+
+            document.getElementById("logoutCsrfToken").value =
+                data.token;
+
+            button.disabled = false;
+            button.textContent = "登出";
+
+        } catch (error) {
+
+            console.error(error);
+
+            button.textContent = "暫時無法登出";
+
+        }
+
+    }
+
+    initializeLogout();
+
+</script>
 
 </body>
 </html>

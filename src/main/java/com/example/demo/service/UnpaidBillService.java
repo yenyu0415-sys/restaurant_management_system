@@ -142,7 +142,7 @@ public class UnpaidBillService {
         unpaidBill.setStatus("UNPAID");
         unpaidBill.setCreatedAt(now);
 
-        // 10. Save unpaid bill first
+        // 10. Save unpaid bill
         UnpaidBill savedBill =
                 unpaidBillRepository.saveAndFlush(unpaidBill);
 
@@ -150,10 +150,11 @@ public class UnpaidBillService {
         session.setEndedAt(now);
         session.setStatus(DiningSessionStatus.COMPLETED);
 
+        diningSessionRepository.save(session);
+
         // 12. Release dining table
         table.setStatus("AVAILABLE");
 
-        diningSessionRepository.save(session);
         diningTableRepository.save(table);
 
         return savedBill;
@@ -204,3 +205,4 @@ public class UnpaidBillService {
         return unpaidBillRepository.save(unpaidBill);
     }
 }
+

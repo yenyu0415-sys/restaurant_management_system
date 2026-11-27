@@ -8,7 +8,7 @@
 
     <title>付款管理｜餐廳管理系統</title>
 
-    <link rel="stylesheet" href="/css/style.css?v=7">
+    <link rel="stylesheet" href="/css/style.css?v=12">
 
     <style>
         /* 付款表單 */
@@ -29,7 +29,6 @@
             min-width: 200px;
         }
 
-        /* 主色：橘色 */
         .payment-form-group label {
             font-weight: bold;
             color: #E87524;
@@ -87,31 +86,73 @@
 
 <body>
 
-<!-- 頁首 -->
-<header>
-    <h1>餐廳管理系統</h1>
-    <p>員工管理後台</p>
+<!-- ========================================
+     HEADER
+     ======================================== -->
 
-    <!-- 導覽列 -->
-    <nav>
+<header>
+
+    <div class="header-brand">
+        <h1>餐廳管理系統</h1>
+        <p class="header-subtitle">員工管理後台</p>
+    </div>
+
+    <nav aria-label="主要導覽">
+
         <a href="/index.html">儀表板</a>
+
         <a href="/menu.html">餐點管理</a>
+
         <a href="/tables.html">桌位管理</a>
+
         <a href="/orders.html">訂單管理</a>
-        <a href="/payments.html" class="active" aria-current="page">付款管理</a>
+
+        <a href="/payments.html"
+           class="active"
+           aria-current="page">
+            付款管理
+        </a>
+
+        <form id="logoutForm" action="/logout" method="post">
+            <input
+                    type="hidden"
+                    id="logoutCsrfToken"
+                    name="_csrf"
+            >
+
+            <button
+                    type="submit"
+                    id="logoutButton"
+                    disabled
+            >
+                載入中...
+            </button>
+        </form>
+
     </nav>
+
 </header>
 
-<!-- 主要內容 -->
+
+<!-- ========================================
+     主要內容
+     ======================================== -->
+
 <main>
 
     <!-- 頁面標題 -->
+
     <section class="welcome-section">
+
         <h2>付款管理</h2>
+
         <p>在此管理餐廳付款資訊。</p>
+
     </section>
 
+
     <!-- 付款登記 -->
+
     <section class="welcome-section">
 
         <h2>登記付款</h2>
@@ -121,14 +162,18 @@
         <form id="paymentForm" class="payment-form">
 
             <div class="payment-form-group">
+
                 <label for="tableId">桌位編號</label>
 
                 <select id="tableId" name="tableId" required>
                     <option value="">桌位資料載入中...</option>
                 </select>
+
             </div>
 
+
             <div class="payment-form-group">
+
                 <label for="paymentMethod">付款方式</label>
 
                 <select
@@ -141,7 +186,9 @@
                     <option value="CARD">信用卡</option>
                     <option value="MOBILE_PAY">行動支付</option>
                 </select>
+
             </div>
+
 
             <button
                     type="submit"
@@ -164,7 +211,9 @@
 
     </section>
 
+
     <!-- 付款列表 -->
+
     <section class="welcome-section">
 
         <h2>付款紀錄</h2>
@@ -190,7 +239,11 @@
 
 </main>
 
-<!-- 付款明細視窗 -->
+
+<!-- ========================================
+     付款明細視窗
+     ======================================== -->
+
 <div
         id="paymentModal"
         class="payment-modal"
@@ -218,6 +271,7 @@
             </button>
 
         </div>
+
 
         <div class="payment-detail-list">
 
@@ -253,6 +307,7 @@
 
         </div>
 
+
         <button
                 type="button"
                 id="closeDetailsButton"
@@ -262,9 +317,62 @@
         </button>
 
     </div>
+
 </div>
 
+
 <script>
+
+    // =========================
+    // CSRF Token
+    // =========================
+
+    let csrfToken = null;
+
+
+    // =========================
+    // 初始化登出功能
+    // =========================
+
+    async function initializeLogout() {
+
+        const button =
+            document.getElementById("logoutButton");
+
+        try {
+
+            const response = await fetch("/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("CSRF error");
+            }
+
+            const data = await response.json();
+
+            if (!data.token) {
+                throw new Error("Missing token");
+            }
+
+            csrfToken = data.token;
+
+            document.getElementById("logoutCsrfToken").value =
+                csrfToken;
+
+            button.disabled = false;
+            button.textContent = "登出";
+
+        } catch (error) {
+
+            console.error("初始化登出功能失敗：", error);
+
+            button.textContent = "暫時無法登出";
+
+        }
+    }
+
 
     // =========================
     // 格式化金額
@@ -326,6 +434,7 @@
 
         return labels[method] || method || '未知';
     }
+
 
     function getPaymentStatusLabel(status) {
 
@@ -501,6 +610,16 @@
         const paymentMethod =
             paymentMethodSelect.value;
 
+        if (!csrfToken) {
+
+            showPaymentMessage(
+                '安全驗證尚未完成，請重新整理頁面後再試。',
+                'error'
+            );
+
+            return;
+        }
+
         if (!tableId || !selectedSessionId) {
 
             showPaymentMessage(
@@ -552,7 +671,11 @@
             const response = await fetch(
                 `/payments?sessionId=${encodeURIComponent(selectedSessionId)}&paymentMethod=${encodeURIComponent(paymentMethod)}`,
                 {
-                    method: 'POST'
+                    method: 'POST',
+                    headers: {
+                        'X-XSRF-TOKEN': csrfToken
+                    },
+                    credentials: 'same-origin'
                 }
             );
 
@@ -695,6 +818,7 @@
 
 
     // 點擊視窗外部時關閉
+
     paymentModal.addEventListener('click', function(event) {
 
         if (event.target === paymentModal) {
@@ -705,6 +829,7 @@
 
 
     // 按下 Escape 鍵時關閉
+
     document.addEventListener('keydown', function(event) {
 
         if (
@@ -909,6 +1034,8 @@
     // =========================
 
     async function initializePaymentPage() {
+
+        initializeLogout();
 
         await loadOccupiedTables();
 

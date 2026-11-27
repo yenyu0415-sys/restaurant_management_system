@@ -11,6 +11,7 @@
 ===================================================== */
 
 let allOrders = [];
+let activeMenus = [];
 
 const statusLabels = {
     PENDING: '待備餐',
@@ -76,12 +77,25 @@ async function apiFetch(url, options = {}) {
         headers.set('X-XSRF-TOKEN', csrfToken);
     }
 
-    return fetch(url, {
+    const response = await fetch(url, {
         ...options,
         method,
         headers,
         credentials: 'same-origin'
     });
+
+    if (response.redirected && /\/login(?:\.html)?(?:\?|$)/i.test(response.url)) {
+        throw new Error('登入狀態已失效，請重新登入後再操作。');
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+        if (response.ok) {
+            throw new Error('伺服器回傳了網頁而非 API 資料。請重新啟動後端，載入最新的訂單 API。');
+        }
+    }
+
+    return response;
 }
 
 
@@ -398,6 +412,37 @@ async function deleteOrder(orderId, button) {
 }
 
 
+async function addMenuItem(orderId, menuId, quantity, button) {
+    button.disabled = true;
+    try {
+        const response = await apiFetch(`/orders/${orderId}/items`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ menuId: Number(menuId), quantity: Number(quantity) })
+        });
+        if (!response.ok) throw new Error(await getErrorMessage(response, '新增餐點失敗'));
+        showMessage(`訂單 #${orderId} 已新增餐點`);
+        await loadOrders();
+    } catch (error) {
+        showMessage(error.message, 'error');
+        button.disabled = false;
+    }
+}
+
+async function removeMenuItem(itemId, orderId, button) {
+    if (!confirm('確定要刪除這項餐點嗎？')) return;
+    button.disabled = true;
+    try {
+        const response = await apiFetch(`/order-items/${itemId}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error(await getErrorMessage(response, '刪除餐點失敗'));
+        showMessage(`訂單 #${orderId} 餐點已刪除，金額已更新`);
+        await loadOrders();
+    } catch (error) {
+        showMessage(error.message, 'error');
+        button.disabled = false;
+    }
+}
+
 /* =====================================================
    14. CREATE ORDER CARD
 ===================================================== */
@@ -498,7 +543,21 @@ function createOrderCard(order) {
 
             price.textContent = formatAmount(item.subtotal);
 
-            row.append(name, price);
+            name.textContent = `${item.menuName || '未命名餐點'} × ${item.remainingQuantity ?? item.quantity ?? 0}`;
+            if (item.cancelledQuantity > 0) {
+                const cancelled = document.createElement('small');
+                cancelled.textContent = `（已取消 ${item.cancelledQuantity}）`;
+                name.appendChild(cancelled);
+            }
+            row.append(name);
+            const lineActions = document.createElement('span');
+            lineActions.style.cssText = 'display:flex;align-items:center;gap:5px;white-space:nowrap';
+            lineActions.appendChild(price);
+            if (['PENDING', 'PREPARING'].includes(order.status) && (item.cancelledQuantity ?? 0) === 0) {
+                lineActions.appendChild(createButton('刪除', 'item-edit-button', button =>
+                    removeMenuItem(item.orderItemId, order.orderId, button)));
+            }
+            row.appendChild(lineActions);
 
             itemsSection.appendChild(row);
 
@@ -514,6 +573,39 @@ function createOrderCard(order) {
 
     }
 
+
+    if (['PENDING', 'PREPARING'].includes(order.status)) {
+        const controls = document.createElement('div');
+        controls.className = 'add-item-controls';
+        const menuSelect = document.createElement('select');
+        menuSelect.setAttribute('aria-label', '選擇新增餐點');
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '選擇餐點…';
+        menuSelect.appendChild(placeholder);
+        activeMenus.forEach(menu => {
+            const option = document.createElement('option');
+            option.value = menu.id;
+            option.textContent = `${menu.menuName}（${formatAmount(menu.price)}）`;
+            menuSelect.appendChild(option);
+        });
+        const quantityInput = document.createElement('input');
+        quantityInput.type = 'number';
+        quantityInput.min = '1';
+        quantityInput.step = '1';
+        quantityInput.value = '1';
+        quantityInput.setAttribute('aria-label', '數量');
+        const addButton = createButton('＋新增', 'item-edit-button', button => {
+            if (!menuSelect.value || !Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 1) {
+                showMessage('請選擇餐點並輸入有效數量', 'error');
+                return;
+            }
+            addMenuItem(order.orderId, menuSelect.value, quantityInput.value, button);
+        });
+        if (activeMenus.length === 0) { menuSelect.disabled = true; addButton.disabled = true; }
+        controls.append(menuSelect, quantityInput, addButton);
+        itemsSection.appendChild(controls);
+    }
 
     /* TOTAL */
 
@@ -744,6 +836,13 @@ async function loadOrders() {
         }
 
         allOrders = orders;
+        try {
+            const menusResponse = await apiFetch('/menus/active');
+            activeMenus = menusResponse.ok ? await menusResponse.json() : [];
+        } catch (menuError) {
+            console.error('Load active menus error:', menuError);
+            activeMenus = [];
+        }
 
         updateSummary();
         renderOrders();

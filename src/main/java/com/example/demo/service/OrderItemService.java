@@ -4,6 +4,9 @@ package com.example.demo.service;
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.OrderStatus;
+import com.example.demo.entity.Menu;
+import com.example.demo.repository.MenuRepositoryJPA;
+import com.example.demo.dto.OrderItemRequest;
 
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.OrderRepository;
@@ -21,15 +24,45 @@ public class OrderItemService {
     private final OrderItemRepository orderItemRepository;
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
+    private final MenuRepositoryJPA menuRepository;
 
     public OrderItemService(
             OrderItemRepository orderItemRepository,
             OrderRepository orderRepository,
-            PaymentRepository paymentRepository) {
+            PaymentRepository paymentRepository,
+            MenuRepositoryJPA menuRepository) {
 
         this.orderItemRepository = orderItemRepository;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
+        this.menuRepository = menuRepository;
+    }
+
+    @Transactional
+    public OrderItem addOrderItem(Long orderId, OrderItemRequest request) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
+        if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.PREPARING) {
+            throw new IllegalArgumentException("Only PENDING or PREPARING orders can be modified");
+        }
+        if (paymentRepository.existsByDiningSession(order.getDiningSession())) {
+            throw new IllegalArgumentException("Paid orders cannot be modified");
+        }
+        if (request.getQuantity() == null || request.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+        Menu menu = menuRepository.findById(request.getMenuId())
+                .orElseThrow(() -> new RuntimeException("Menu not found: " + request.getMenuId()));
+        if (!menu.isActive()) {
+            throw new IllegalArgumentException("Menu is inactive: " + menu.getMenuName());
+        }
+        OrderItem item = new OrderItem();
+        item.setOrder(order);
+        item.setMenu(menu);
+        item.setQuantity(request.getQuantity());
+        item.setCancelledQuantity(0);
+        item.setUnitPrice(BigDecimal.valueOf(menu.getPrice()));
+        return orderItemRepository.save(item);
     }
 
     // Save Order Item
@@ -70,6 +103,11 @@ public class OrderItemService {
 
             throw new IllegalArgumentException(
                     "Paid order items cannot be deleted");
+        }
+
+        if (orderItem.getRemainingQuantity() != orderItem.getQuantity()) {
+            throw new IllegalArgumentException(
+                    "Partially cancelled items cannot be deleted; cancel the remaining quantity instead");
         }
 
         orderItemRepository.delete(orderItem);

@@ -68,6 +68,13 @@ public class OrderController {
         );
     }
 
+    @PostMapping("/{id}/items")
+    public OrderItem addOrderItem(
+            @PathVariable Long id,
+            @Valid @RequestBody com.example.demo.dto.OrderItemRequest request) {
+        return orderItemService.addOrderItem(id, request);
+    }
+
     @GetMapping("/session/{sessionId}")
     public List<OrderResponse> getOrdersBySessionId(
             @PathVariable Long sessionId) {

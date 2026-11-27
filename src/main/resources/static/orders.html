@@ -421,6 +421,30 @@
             font-size: 12px;
         }
 
+        .item-name small { color: #7B8490; }
+        .item-edit-button {
+            border: 1px solid #EADDD2;
+            background: #FFF8F2;
+            color: #9B4D19;
+            border-radius: 5px;
+            padding: 2px 6px;
+            font-size: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .add-item-controls {
+            display: flex;
+            gap: 5px;
+            padding-top: 6px;
+        }
+        .add-item-controls select { flex: 1; min-width: 0; font-size: 11px; padding: 4px; }
+        .add-item-controls input { width: 48px; font-size: 11px; padding: 4px; }
+        .add-item-controls button {
+            background: #FFF0E5; color: #A94F12; border: 1px solid #F3D5BF;
+            border-radius: 5px; padding: 3px 7px; font-size: 11px; cursor: pointer;
+        }
+        .add-item-controls button:disabled, .item-edit-button:disabled { opacity: .55; cursor: wait; }
+
 
         /* =====================================
            10. TOTAL
@@ -620,7 +644,7 @@
     </style>
 
     <!-- 주문 기능 JavaScript -->
-    <script src="/js/orders.js?v=3" defer></script>
+    <script src="/js/orders.js?v=4" defer></script>
 
 </head>
 

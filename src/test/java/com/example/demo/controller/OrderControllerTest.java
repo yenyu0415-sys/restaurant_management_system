@@ -3,9 +3,12 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.OrderResponse;
+import com.example.demo.dto.OrderItemRequest;
 import com.example.demo.entity.Order;
+import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.OrderStatus;
 import com.example.demo.service.OrderService;
+import com.example.demo.service.OrderItemService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +33,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private OrderService orderService;
+
+    @MockitoBean
+    private OrderItemService orderItemService;
 
 
     // 1. 전체 주문 조회 테스트
@@ -182,6 +188,24 @@ class OrderControllerTest {
 
         // Verify
         verify(orderService).getOrdersBySessionId(10L);
+    }
+
+    @Test
+    void addOrderItem_shouldReturnCreatedItem() throws Exception {
+        OrderItem savedItem = new OrderItem();
+        savedItem.setOrderItemId(5L);
+        savedItem.setQuantity(3);
+        savedItem.setCancelledQuantity(0);
+        when(orderItemService.addOrderItem(eq(1L), any(OrderItemRequest.class)))
+                .thenReturn(savedItem);
+
+        mockMvc.perform(post("/orders/1/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"menuId\":2,\"quantity\":3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderItemId").value(5));
+
+        verify(orderItemService).addOrderItem(eq(1L), any(OrderItemRequest.class));
     }
 
     @Test

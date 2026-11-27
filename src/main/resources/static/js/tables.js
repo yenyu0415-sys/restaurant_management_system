@@ -865,7 +865,15 @@ function displayActiveSessions() {
             endSession(session.sessionId, checkout);
         });
 
-        card.append(top, info, checkout);
+        const unpaidCheckout = document.createElement("button");
+        unpaidCheckout.type = "button";
+        unpaidCheckout.className = "unpaid-button";
+        unpaidCheckout.textContent = "未付款離席・登記欠款";
+        unpaidCheckout.addEventListener("click", () => {
+            createUnpaidBill(session.sessionId, unpaidCheckout);
+        });
+
+        card.append(top, info, checkout, unpaidCheckout);
 
         sessionList.appendChild(card);
     });
@@ -1181,6 +1189,33 @@ async function endSession(sessionId, button) {
     } finally {
 
         button.disabled = false;
+    }
+}
+
+async function createUnpaidBill(sessionId, button) {
+    const confirmed = confirm(
+        `確定登記用餐時段 ${sessionId} 的未付款帳單並執行離席作業嗎？\n\n` +
+        "帳單會移至未付款紀錄，桌位將可供下一組顧客使用。"
+    );
+    if (!confirmed || !button || button.disabled) return;
+
+    button.disabled = true;
+    button.textContent = "登記處理中…";
+    try {
+        const response = await apiFetch(
+            `/unpaid-bills?sessionId=${encodeURIComponent(sessionId)}`,
+            { method: "POST" }
+        );
+        await handleApiResponse(response);
+        showMessage("未付款帳單已登記；桌位已釋出，可開始下一組用餐。", "success");
+        await loadTables(true);
+    } catch (error) {
+        console.error("未付款離席登記失敗：", error);
+        showMessage(error.message, "error");
+        await loadTables(true);
+    } finally {
+        button.disabled = false;
+        button.textContent = "未付款離席・登記欠款";
     }
 }
 

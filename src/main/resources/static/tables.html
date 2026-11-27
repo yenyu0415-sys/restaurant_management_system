@@ -7,7 +7,7 @@
     <title>桌位管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/tables.js?v=19" defer></script>
+    <script src="/js/tables.js?v=20" defer></script>
 
     <style>
         :root {
@@ -455,7 +455,8 @@
         }
 
         .start-button,
-        .checkout-button {
+        .checkout-button,
+        .unpaid-button {
             min-height: 36px;
             padding: 8px 13px;
             border: 0;
@@ -468,7 +469,8 @@
         }
 
         .start-button:disabled,
-        .checkout-button:disabled {
+        .checkout-button:disabled,
+        .unpaid-button:disabled {
             opacity: .5;
             cursor: not-allowed;
         }
@@ -527,6 +529,14 @@
         .checkout-button {
             width: 100%;
             margin-top: 8px;
+        }
+
+        .unpaid-button {
+            width: 100%;
+            margin-top: 6px;
+            background: #FFF3E8;
+            color: #A94F12;
+            border: 1px solid #F0C8A9;
         }
 
         /* HISTORY TOGGLE */

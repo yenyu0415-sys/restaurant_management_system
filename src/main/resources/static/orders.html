@@ -419,8 +419,58 @@
         }
 
         .item-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
             min-width: 0;
             overflow-wrap: anywhere;
+        }
+
+        .item-quantity-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        .item-quantity {
+            min-width: 14px;
+            color: #263547;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .item-quantity-readonly {
+            color: #586678;
+            white-space: nowrap;
+        }
+
+        .quantity-step {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            min-height: 20px;
+            padding: 0;
+            border: 1px solid #F0D5BF;
+            border-radius: 5px;
+            background: #FFF5EC;
+            color: #9B4D19;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .quantity-step:hover:not(:disabled) {
+            border-color: #E87524;
+            background: #FFF0E5;
+        }
+
+        .quantity-step:disabled {
+            opacity: .45;
+            cursor: not-allowed;
         }
 
         .item-price {
@@ -658,7 +708,7 @@
     </style>
 
     <!-- 주문 기능 JavaScript -->
-    <script src="/js/orders.js?v=5" defer></script>
+    <script src="/js/orders.js?v=7" defer></script>
 
 </head>
 

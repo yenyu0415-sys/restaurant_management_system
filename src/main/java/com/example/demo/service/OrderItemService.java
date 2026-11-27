@@ -65,6 +65,46 @@ public class OrderItemService {
         return orderItemRepository.save(item);
     }
 
+    @Transactional
+    public OrderItem updateOrderItemQuantity(
+            Long orderId,
+            Long orderItemId,
+            Integer quantity) {
+
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
+        }
+
+        OrderItem orderItem = getOrderItemById(orderItemId);
+        Order order = orderItem.getOrder();
+
+        if (order == null || !orderId.equals(order.getOrderId())) {
+            throw new IllegalArgumentException(
+                    "Order item does not belong to this order");
+        }
+
+        if (order.getStatus() != OrderStatus.PENDING
+                && order.getStatus() != OrderStatus.PREPARING) {
+            throw new IllegalArgumentException(
+                    "Only PENDING or PREPARING orders can be modified");
+        }
+
+        if (paymentRepository.existsByDiningSession(
+                order.getDiningSession())) {
+            throw new IllegalArgumentException(
+                    "Paid orders cannot be modified");
+        }
+
+        if (quantity <= orderItem.getCancelledQuantity()) {
+            throw new IllegalArgumentException(
+                    "Quantity must exceed the cancelled quantity");
+        }
+
+        orderItem.setQuantity(quantity);
+        return orderItemRepository.save(orderItem);
+    }
+
     // Save Order Item
     public OrderItem saveOrderItem(OrderItem orderItem) {
         return orderItemRepository.save(orderItem);

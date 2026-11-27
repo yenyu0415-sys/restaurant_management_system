@@ -12,6 +12,7 @@
 
 let allOrders = [];
 let activeMenus = [];
+let paidSessionIds = new Set();
 
 const statusLabels = {
     PENDING: '待備餐',
@@ -219,17 +220,21 @@ function clearMessage() {
 
 function updateSummary() {
 
+    const unpaidOrders = allOrders.filter(order =>
+        !paidSessionIds.has(Number(order.sessionId))
+    );
+
     document.getElementById('totalOrders').textContent =
-        allOrders.length;
+        unpaidOrders.length;
 
     document.getElementById('pendingOrders').textContent =
-        allOrders.filter(order => order.status === 'PENDING').length;
+        unpaidOrders.filter(order => order.status === 'PENDING').length;
 
     document.getElementById('preparingOrders').textContent =
-        allOrders.filter(order => order.status === 'PREPARING').length;
+        unpaidOrders.filter(order => order.status === 'PREPARING').length;
 
     document.getElementById('completedOrders').textContent =
-        allOrders.filter(order => order.status === 'COMPLETED').length;
+        unpaidOrders.filter(order => order.status === 'COMPLETED').length;
 
 }
 
@@ -429,6 +434,47 @@ async function addMenuItem(orderId, menuId, quantity, button) {
     }
 }
 
+async function updateMenuItemQuantity(itemId, orderId, quantity, button) {
+    const quantityControl = button.closest('.item-quantity-control');
+    if (quantityControl?.dataset.updating === 'true') return;
+
+    if (quantityControl) {
+        quantityControl.dataset.updating = 'true';
+        quantityControl.querySelectorAll('button').forEach(stepButton => {
+            stepButton.disabled = true;
+        });
+    }
+
+    try {
+        const response = await apiFetch(
+            `/orders/${orderId}/items/${itemId}`,
+            {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await getErrorMessage(response, '更新餐點數量失敗'));
+        }
+
+        showMessage(`餐點數量已更新，訂單 #${orderId} 金額已重算`);
+        await loadOrders();
+    } catch (error) {
+        showMessage(error.message, 'error');
+
+        if (quantityControl) {
+            quantityControl.dataset.updating = 'false';
+            quantityControl.querySelectorAll('button').forEach(stepButton => {
+                stepButton.disabled =
+                    stepButton.dataset.step === 'down' &&
+                    Number(quantityControl.dataset.remaining) <= 1;
+            });
+        }
+    }
+}
+
 async function removeMenuItem(itemId, orderId, button) {
     if (!confirm('確定要刪除這項餐點嗎？')) return;
     button.disabled = true;
@@ -535,15 +581,66 @@ function createOrderCard(order) {
             const name = document.createElement('span');
             name.className = 'item-name';
 
-            name.textContent =
-                `${item.menuName || '未命名餐點'} × ${item.quantity ?? 0}`;
+            name.textContent = item.menuName || '未命名餐點';
 
             const price = document.createElement('span');
             price.className = 'item-price';
 
             price.textContent = formatAmount(item.subtotal);
 
-            name.textContent = `${item.menuName || '未命名餐點'} × ${item.remainingQuantity ?? item.quantity ?? 0}`;
+            const remainingQuantity = Number(
+                item.remainingQuantity ?? item.quantity ?? 0
+            );
+            const cancelledQuantity = Number(item.cancelledQuantity ?? 0);
+            const canEditQuantity =
+                ['PENDING', 'PREPARING'].includes(order.status) &&
+                cancelledQuantity === 0;
+
+            if (canEditQuantity) {
+                const quantityControl = document.createElement('span');
+                quantityControl.className = 'item-quantity-control';
+                quantityControl.dataset.remaining = String(remainingQuantity);
+
+                const decreaseButton = createButton(
+                    '−',
+                    'quantity-step',
+                    button => updateMenuItemQuantity(
+                        item.orderItemId,
+                        order.orderId,
+                        Number(item.quantity) - 1,
+                        button
+                    )
+                );
+                decreaseButton.dataset.step = 'down';
+                decreaseButton.setAttribute('aria-label', `${item.menuName} 數量減少`);
+                decreaseButton.disabled = remainingQuantity <= 1;
+
+                const quantity = document.createElement('span');
+                quantity.className = 'item-quantity';
+                quantity.textContent = String(remainingQuantity);
+
+                const increaseButton = createButton(
+                    '+',
+                    'quantity-step',
+                    button => updateMenuItemQuantity(
+                        item.orderItemId,
+                        order.orderId,
+                        Number(item.quantity) + 1,
+                        button
+                    )
+                );
+                increaseButton.dataset.step = 'up';
+                increaseButton.setAttribute('aria-label', `${item.menuName} 數量增加`);
+
+                quantityControl.append(decreaseButton, quantity, increaseButton);
+                name.appendChild(quantityControl);
+            } else {
+                const quantity = document.createElement('span');
+                quantity.className = 'item-quantity-readonly';
+                quantity.textContent = `× ${remainingQuantity}`;
+                name.appendChild(quantity);
+            }
+
             if (item.cancelledQuantity > 0) {
                 const cancelled = document.createElement('small');
                 cancelled.textContent = `（已取消 ${item.cancelledQuantity}）`;
@@ -768,7 +865,11 @@ function renderOrders() {
     const selectedStatus = statusFilter.value;
     const searchValue = orderSearch.value.trim().toLowerCase();
 
-    const filteredOrders = allOrders.filter(order => {
+    const unpaidOrders = allOrders.filter(order =>
+        !paidSessionIds.has(Number(order.sessionId))
+    );
+
+    const filteredOrders = unpaidOrders.filter(order => {
 
         const matchesStatus =
             selectedStatus === 'ALL' ||
@@ -786,14 +887,16 @@ function renderOrders() {
     orderList.replaceChildren();
 
     orderCount.textContent =
-        `顯示 ${filteredOrders.length} 筆訂單（共 ${allOrders.length} 筆）`;
+        `顯示 ${filteredOrders.length} 筆訂單（未結帳共 ${unpaidOrders.length} 筆）`;
 
     if (filteredOrders.length === 0) {
 
         const empty = document.createElement('div');
 
         empty.className = 'order-empty';
-        empty.textContent = '目前沒有符合條件的訂單。';
+        empty.textContent = unpaidOrders.length === 0
+            ? '目前沒有未結帳訂單。已結帳紀錄可於付款管理查看。'
+            : '目前沒有符合條件的訂單。';
 
         orderList.appendChild(empty);
 
@@ -819,7 +922,10 @@ async function loadOrders() {
 
     try {
 
-        const response = await apiFetch('/orders');
+        const [response, paymentsResponse] = await Promise.all([
+            apiFetch('/orders'),
+            apiFetch('/payments')
+        ]);
 
         if (!response.ok) {
 
@@ -831,11 +937,28 @@ async function loadOrders() {
 
         const orders = await response.json();
 
+        if (!paymentsResponse.ok) {
+            throw new Error(
+                await getErrorMessage(paymentsResponse, '無法確認訂單付款狀態，請重新整理。')
+            );
+        }
+
+        const payments = await paymentsResponse.json();
+
         if (!Array.isArray(orders)) {
             throw new Error('收到的訂單資料格式不正確。');
         }
 
+        if (!Array.isArray(payments)) {
+            throw new Error('付款資料格式錯誤，無法確認訂單付款狀態。');
+        }
+
         allOrders = orders;
+        paidSessionIds = new Set(
+            payments
+                .filter(payment => payment.paymentStatus === 'COMPLETED')
+                .map(payment => Number(payment.sessionId))
+        );
         try {
             const menusResponse = await apiFetch('/menus/active');
             activeMenus = menusResponse.ok ? await menusResponse.json() : [];

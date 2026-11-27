@@ -133,6 +133,26 @@ class OrderControllerTest {
                 .createOrder(any(CreateOrderRequest.class));
     }
 
+    @Test
+    void updateOrderItemQuantity_shouldReturnUpdatedItem() throws Exception {
+        OrderItem updatedItem = new OrderItem();
+        updatedItem.setOrderItemId(10L);
+        updatedItem.setQuantity(3);
+        updatedItem.setCancelledQuantity(0);
+
+        when(orderItemService.updateOrderItemQuantity(1L, 10L, 3))
+                .thenReturn(updatedItem);
+
+        mockMvc.perform(patch("/orders/1/items/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantity\":3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderItemId").value(10))
+                .andExpect(jsonPath("$.quantity").value(3));
+
+        verify(orderItemService).updateOrderItemQuantity(1L, 10L, 3);
+    }
+
 
     @Test
     void updateOrderStatus_shouldChangeToPreparing() throws Exception {

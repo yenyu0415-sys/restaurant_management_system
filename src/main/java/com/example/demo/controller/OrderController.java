@@ -3,6 +3,7 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.OrderResponse;
+import com.example.demo.dto.UpdateOrderItemQuantityRequest;
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderItem;
 import com.example.demo.entity.OrderStatus;
@@ -73,6 +74,17 @@ public class OrderController {
             @PathVariable Long id,
             @Valid @RequestBody com.example.demo.dto.OrderItemRequest request) {
         return orderItemService.addOrderItem(id, request);
+    }
+
+    @PatchMapping("/{id}/items/{orderItemId}")
+    public OrderItem updateOrderItemQuantity(
+            @PathVariable Long id,
+            @PathVariable Long orderItemId,
+            @Valid @RequestBody UpdateOrderItemQuantityRequest request) {
+        return orderItemService.updateOrderItemQuantity(
+                id,
+                orderItemId,
+                request.getQuantity());
     }
 
     @GetMapping("/session/{sessionId}")

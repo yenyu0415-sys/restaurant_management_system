@@ -296,6 +296,119 @@
             box-shadow: 0 7px 18px rgba(38,53,71,0.12);
         }
 
+        .session-order-group-header {
+            background: #E87524;
+            color: #FFFFFF;
+            min-height: 43px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-sizing: border-box;
+        }
+
+        .session-order-group-header h3 {
+            color: #FFFFFF;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .session-order-count {
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: #FFF0B8;
+            color: #805600;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .session-order-entries {
+            padding: 0 11px 7px;
+        }
+
+        .session-order-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 11px;
+            padding: 9px 0 11px;
+            border-top: 1px solid #F0E6DC;
+            color: #263547;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .session-order-total-amount {
+            color: #E87524;
+            font-size: 17px;
+            white-space: nowrap;
+        }
+
+        .session-order-entry {
+            width: 100%;
+            height: auto;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: none;
+        }
+
+        .session-order-entry + .session-order-entry {
+            border-top: 1px solid #F0E6DC;
+            margin-top: 5px;
+            padding-top: 5px;
+        }
+
+        .session-order-entry > .order-card-header {
+            min-height: 32px;
+            padding: 7px 0 4px;
+            background: transparent;
+            color: #263547;
+            border-bottom: 1px solid #F0E6DC;
+        }
+
+        .session-order-entry > .order-card-header h3 {
+            color: #263547;
+            font-size: 12px;
+        }
+
+        .session-order-entry > .order-card-body {
+            padding: 6px 0;
+        }
+
+        .session-order-entry .order-meta {
+            display: none;
+        }
+
+        .session-order-entry .order-items {
+            padding: 0;
+        }
+
+        .session-order-entry .order-total {
+            min-height: 34px;
+            padding: 5px 0;
+            font-size: 12px;
+        }
+
+        .session-order-entry .order-total-amount {
+            font-size: 14px;
+        }
+
+        .session-order-entry .order-card-footer {
+            min-height: 34px;
+            padding-top: 5px;
+        }
+
         .order-card-header {
             background: #E87524;
             color: #FFFFFF;
@@ -708,7 +821,7 @@
     </style>
 
     <!-- 주문 기능 JavaScript -->
-    <script src="/js/orders.js?v=7" defer></script>
+    <script src="/js/orders.js?v=10" defer></script>
 
 </head>
 

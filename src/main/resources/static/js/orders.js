@@ -855,6 +855,54 @@ function createOrderCard(order) {
 
 }
 
+function createSessionOrderCard(sessionId, orders, allSessionOrders = orders) {
+    const card = document.createElement('article');
+    card.className = 'order-card session-order-group';
+
+    const header = document.createElement('div');
+    header.className = 'session-order-group-header';
+
+    const title = document.createElement('h3');
+    title.textContent = `用餐時段 #${sessionId ?? '-'}`;
+
+    const count = document.createElement('span');
+    count.className = 'session-order-count';
+    count.textContent = `${orders.length} 筆訂單`;
+
+    header.append(title, count);
+    card.appendChild(header);
+
+    const entries = document.createElement('div');
+    entries.className = 'session-order-entries';
+
+    orders.forEach(order => {
+        const orderCard = createOrderCard(order);
+        orderCard.classList.add('session-order-entry');
+        entries.appendChild(orderCard);
+    });
+
+    card.appendChild(entries);
+
+    const sessionTotal = allSessionOrders.reduce((total, order) => {
+        if (order.status === 'CANCELLED') return total;
+        return total + Number(order.totalAmount || 0);
+    }, 0);
+
+    const total = document.createElement('div');
+    total.className = 'session-order-total';
+
+    const totalLabel = document.createElement('span');
+    totalLabel.textContent = '總金額';
+
+    const totalAmount = document.createElement('strong');
+    totalAmount.className = 'session-order-total-amount';
+    totalAmount.textContent = formatAmount(sessionTotal);
+
+    total.append(totalLabel, totalAmount);
+    card.appendChild(total);
+    return card;
+}
+
 
 /* =====================================================
    15. FILTER AND SEARCH
@@ -886,8 +934,23 @@ function renderOrders() {
 
     orderList.replaceChildren();
 
+    const groupedOrders = new Map();
+    filteredOrders.forEach(order => {
+        const groupKey = order.sessionId == null
+            ? `order-${order.orderId}`
+            : `session-${order.sessionId}`;
+        if (!groupedOrders.has(groupKey)) {
+            groupedOrders.set(groupKey, {
+                sessionId: order.sessionId,
+                orders: []
+            });
+        }
+        groupedOrders.get(groupKey).orders.push(order);
+    });
+
+    const sessionGroups = [...groupedOrders.values()];
     orderCount.textContent =
-        `顯示 ${filteredOrders.length} 筆訂單（未結帳共 ${unpaidOrders.length} 筆）`;
+        `顯示 ${filteredOrders.length} 筆訂單（${sessionGroups.length} 張卡片；未結帳共 ${unpaidOrders.length} 筆）`;
 
     if (filteredOrders.length === 0) {
 
@@ -904,8 +967,17 @@ function renderOrders() {
 
     }
 
-    filteredOrders.forEach(order => {
-        orderList.appendChild(createOrderCard(order));
+    sessionGroups.forEach(group => {
+        group.orders.sort((first, second) => Number(first.orderId) - Number(second.orderId));
+        const allSessionOrders = group.sessionId == null
+            ? group.orders
+            : unpaidOrders.filter(order =>
+                Number(order.sessionId) === Number(group.sessionId)
+            );
+
+        orderList.appendChild(allSessionOrders.length > 1
+            ? createSessionOrderCard(group.sessionId, group.orders, allSessionOrders)
+            : createOrderCard(group.orders[0]));
     });
 
 }

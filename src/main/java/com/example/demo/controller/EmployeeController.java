@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/employees")
 public class EmployeeController {
@@ -15,6 +17,16 @@ public class EmployeeController {
 
     public EmployeeController(EmployeeService employeeService) {
         this.employeeService = employeeService;
+    }
+
+    @GetMapping("/me")
+    public Map<String, Long> getCurrentEmployeeId(
+            Authentication authentication) {
+
+        return Map.of(
+                "employeeId",
+                Long.parseLong(authentication.getName())
+        );
     }
 
     @PatchMapping("/me/password")

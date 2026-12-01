@@ -4,14 +4,18 @@ package com.example.demo.service;
 import com.example.demo.entity.DiningSession;
 import com.example.demo.entity.DiningSessionStatus;
 import com.example.demo.entity.DiningTable;
+import com.example.demo.entity.OrderStatus;
 
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
+import com.example.demo.repository.OrderItemRepository;
+import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.PaymentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,16 +24,22 @@ public class DiningSessionService {
 
     private final DiningSessionRepository diningSessionRepository;
     private final DiningTableRepository diningTableRepository;
+    private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final PaymentRepository paymentRepository;
 
     // Constructor Injection
     public DiningSessionService(
             DiningSessionRepository diningSessionRepository,
             DiningTableRepository diningTableRepository,
+            OrderRepository orderRepository,
+            OrderItemRepository orderItemRepository,
             PaymentRepository paymentRepository) {
 
         this.diningSessionRepository = diningSessionRepository;
         this.diningTableRepository = diningTableRepository;
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.paymentRepository = paymentRepository;
     }
 
@@ -179,13 +189,33 @@ public class DiningSessionService {
             );
         }
 
-        // 3. Check completed payment
-        boolean paymentCompleted =
-                paymentRepository
-                        .existsByDiningSessionAndPaymentStatus(
-                                session,
-                                "COMPLETED"
-                        );
+        // 3. Unfinished orders must be resolved before checkout.
+        boolean hasUnfinishedOrders =
+                orderRepository.existsByDiningSession_SessionIdAndStatusIn(
+                        id,
+                        List.of(OrderStatus.PENDING, OrderStatus.PREPARING)
+                );
+
+        if (hasUnfinishedOrders) {
+            throw new IllegalArgumentException(
+                    "Unfinished orders exist. Please check orders first");
+        }
+
+        // Empty sessions (or sessions with fully cancelled orders) have no
+        // amount to collect, so staff can confirm departure without payment.
+        BigDecimal totalAmount = orderItemRepository.calculateTotalAmount(
+                id,
+                OrderStatus.CANCELLED
+        );
+        boolean hasAmountDue = totalAmount != null
+                && totalAmount.compareTo(BigDecimal.ZERO) > 0;
+
+        // A positive amount still requires completed payment before checkout.
+        boolean paymentCompleted = !hasAmountDue
+                || paymentRepository.existsByDiningSessionAndPaymentStatus(
+                        session,
+                        "COMPLETED"
+                );
 
         if (!paymentCompleted) {
 

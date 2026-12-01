@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -122,6 +123,8 @@ class OrderControllerTest {
 
         // When & Then
         mockMvc.perform(post("/orders")
+                        .principal(new UsernamePasswordAuthenticationToken(
+                                "99", null, List.of()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isOk())
@@ -129,8 +132,11 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.status").value("PENDING"));
 
         // Verify
-        verify(orderService)
-                .createOrder(any(CreateOrderRequest.class));
+        org.mockito.ArgumentCaptor<CreateOrderRequest> requestCaptor =
+                org.mockito.ArgumentCaptor.forClass(CreateOrderRequest.class);
+        verify(orderService).createOrder(requestCaptor.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                99L, requestCaptor.getValue().getEmployeeId());
     }
 
     @Test

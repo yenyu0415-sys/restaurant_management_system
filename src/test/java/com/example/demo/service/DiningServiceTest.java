@@ -4,9 +4,12 @@ package com.example.demo.service;
 import com.example.demo.entity.DiningSession;
 import com.example.demo.entity.DiningSessionStatus;
 import com.example.demo.entity.DiningTable;
+import com.example.demo.entity.OrderStatus;
 
 import com.example.demo.repository.DiningSessionRepository;
 import com.example.demo.repository.DiningTableRepository;
+import com.example.demo.repository.OrderItemRepository;
+import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.PaymentRepository;
 
 import org.junit.jupiter.api.Test;
@@ -16,6 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,6 +35,12 @@ class DiningServiceTest {
 
     @Mock
     private DiningTableRepository diningTableRepository;
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @Mock
+    private OrderItemRepository orderItemRepository;
 
     @Mock
     private PaymentRepository paymentRepository;
@@ -54,6 +65,13 @@ class DiningServiceTest {
 
         when(diningSessionRepository.findById(sessionId))
                 .thenReturn(Optional.of(session));
+
+        when(orderRepository.existsByDiningSession_SessionIdAndStatusIn(
+                sessionId, List.of(OrderStatus.PENDING, OrderStatus.PREPARING)))
+                .thenReturn(false);
+        when(orderItemRepository.calculateTotalAmount(
+                sessionId, OrderStatus.CANCELLED))
+                .thenReturn(new BigDecimal("250.00"));
 
         // Updated: Check completed payment
         when(paymentRepository.existsByDiningSessionAndPaymentStatus(

@@ -11,6 +11,7 @@ import com.example.demo.service.OrderService;
 import com.example.demo.service.OrderItemService;
 
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,7 +43,9 @@ public class OrderController {
 
     @PostMapping
     public Order createOrder(
-            @Valid @RequestBody CreateOrderRequest request) {
+            @Valid @RequestBody CreateOrderRequest request,
+            Authentication authentication) {
+        request.setEmployeeId(Long.parseLong(authentication.getName()));
         return orderService.createOrder(request);
     }
 

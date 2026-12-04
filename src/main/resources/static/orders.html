@@ -205,6 +205,170 @@
             line-height: 1.3;
         }
 
+        .order-create-panel {
+            margin-bottom: 18px;
+            padding: 15px 17px;
+            background: #FFFFFF;
+            border: 1px solid #EADDD2;
+            border-left: 4px solid #E87524;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .order-create-header,
+        .order-create-footer,
+        .order-create-total,
+        .draft-order-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .order-create-header {
+            margin-bottom: 12px;
+        }
+
+        .order-create-copy h3 {
+            margin: 1px 0 2px;
+            color: #263547;
+            font-size: 16px;
+        }
+
+        .order-create-copy p,
+        .order-create-employee {
+            margin: 0;
+            color: #718096;
+            font-size: 11px;
+        }
+
+        .order-create-employee {
+            padding: 6px 9px;
+            background: #FFF5EC;
+            border-radius: 20px;
+            color: #9B4D19;
+            white-space: nowrap;
+        }
+
+        .order-create-fields {
+            display: grid;
+            grid-template-columns: minmax(190px, 1.25fr) minmax(190px, 1.25fr) 88px auto;
+            align-items: end;
+            gap: 9px;
+        }
+
+        .order-create-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            color: #263547;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .order-create-field select,
+        .order-create-field input {
+            width: 100%;
+            min-width: 0;
+            min-height: 36px;
+            padding: 7px 9px;
+            border: 1px solid #EADDD2;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #263547;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+
+        .order-create-add-button,
+        .order-create-submit,
+        .draft-remove-button {
+            min-height: 36px;
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .order-create-add-button {
+            border: 1px solid #F3D5BF;
+            background: #FFF0E5;
+            color: #A94F12;
+        }
+
+        .order-create-submit {
+            border: 1px solid #E87524;
+            background: #E87524;
+            color: #FFFFFF;
+        }
+
+        .order-create-submit:disabled,
+        .order-create-add-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .draft-order-items {
+            margin-top: 10px;
+        }
+
+        .draft-order-empty {
+            padding: 9px 0;
+            color: #7B8490;
+            font-size: 11px;
+        }
+
+        .draft-order-row {
+            min-height: 34px;
+            border-bottom: 1px solid #F0E6DC;
+            color: #263547;
+            font-size: 12px;
+        }
+
+        .draft-order-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .draft-order-quantity {
+            color: #718096;
+            white-space: nowrap;
+        }
+
+        .draft-order-subtotal {
+            color: #263547;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .draft-remove-button {
+            min-height: 26px;
+            padding: 3px 7px;
+            border: 1px solid #EADDD2;
+            background: #FFFFFF;
+            color: #9B4D19;
+        }
+
+        .order-create-footer {
+            margin-top: 10px;
+        }
+
+        .order-create-total {
+            justify-content: flex-start;
+            gap: 8px;
+            color: #263547;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .order-create-total strong {
+            color: #E87524;
+            font-size: 15px;
+        }
+
 
         /* =====================================
            4. TOOLBAR
@@ -765,6 +929,10 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
+            .order-create-fields {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 88px auto;
+            }
+
             .order-summary {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -794,6 +962,28 @@
                 gap: 12px;
             }
 
+            .order-create-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .order-create-fields {
+                grid-template-columns: minmax(0, 1fr) 88px;
+            }
+
+            .order-create-field:first-child,
+            .order-create-field:nth-child(2) {
+                grid-column: 1 / -1;
+            }
+
+            .order-create-add-button {
+                width: 100%;
+            }
+
+            .order-create-footer {
+                align-items: stretch;
+            }
+
             .order-toolbar {
                 flex-direction: column;
                 align-items: stretch;
@@ -821,7 +1011,7 @@
     </style>
 
     <!-- 주문 기능 JavaScript -->
-    <script src="/js/orders.js?v=10" defer></script>
+    <script src="/js/orders.js?v=11" defer></script>
 
 </head>
 
@@ -950,6 +1140,54 @@
             </div>
 
         </div>
+
+    </section>
+
+    <section class="order-create-panel" aria-labelledby="createOrderTitle">
+
+        <div class="order-create-header">
+            <div class="order-create-copy">
+                <span class="section-kicker">NEW ORDER</span>
+                <h3 id="createOrderTitle">建立訂單</h3>
+                <p>選擇使用中的用餐時段，加入餐點後建立新訂單。</p>
+            </div>
+            <span id="createOrderEmployee" class="order-create-employee">目前員工：載入中</span>
+        </div>
+
+        <form id="createOrderForm">
+            <div class="order-create-fields">
+                <label class="order-create-field" for="createOrderSession">
+                    用餐時段
+                    <select id="createOrderSession" required>
+                        <option value="">載入使用中的用餐時段…</option>
+                    </select>
+                </label>
+
+                <label class="order-create-field" for="createOrderMenu">
+                    餐點
+                    <select id="createOrderMenu">
+                        <option value="">請選擇餐點</option>
+                    </select>
+                </label>
+
+                <label class="order-create-field" for="createOrderQuantity">
+                    數量
+                    <input id="createOrderQuantity" type="number" min="1" max="99" step="1" value="1">
+                </label>
+
+                <button id="addDraftItemButton" class="order-create-add-button" type="button" disabled>＋加入餐點</button>
+            </div>
+
+            <div id="draftOrderItems" class="draft-order-items" aria-live="polite"></div>
+
+            <div class="order-create-footer">
+                <div class="order-create-total">
+                    <span>餐點小計</span>
+                    <strong id="draftOrderTotal">NT$ 0</strong>
+                </div>
+                <button id="createOrderButton" class="order-create-submit" type="submit" disabled>建立訂單</button>
+            </div>
+        </form>
 
     </section>
 

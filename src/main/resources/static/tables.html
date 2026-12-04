@@ -7,7 +7,7 @@
     <title>桌位管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/tables.js?v=22" defer></script>
+    <script src="/js/tables.js?v=23" defer></script>
 
     <style>
         :root {
@@ -713,6 +713,25 @@
 
         .history-content strong {
             color: var(--navy);
+        }
+
+        .history-more-button {
+            grid-column: 1 / -1;
+            justify-self: center;
+            min-height: 32px;
+            padding: 7px 14px;
+            border: 1px solid #F0D4BB;
+            border-radius: 8px;
+            background: #FFF8F1;
+            color: #A94F12;
+            font-size: 11px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .history-more-button:hover {
+            border-color: var(--orange);
+            background: var(--orange-light);
         }
 
         /* MESSAGE + EMPTY */

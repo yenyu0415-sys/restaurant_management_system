@@ -59,6 +59,12 @@ target/
 # ========================================
 src/main/resources/application-dev.properties
 
+# Local database backups (may contain real customer/order data)
+database-backups/
+
+# Local portfolio progress artifact; keep out of source commits
+work/portfolio-progress.html
+
 # ========================================
 # OS Generated Files
 # ========================================

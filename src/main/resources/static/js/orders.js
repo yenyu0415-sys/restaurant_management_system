@@ -12,6 +12,10 @@
 
 let allOrders = [];
 let activeMenus = [];
+let activeSessions = [];
+let activeTables = [];
+let currentEmployeeId = null;
+let draftOrderItems = [];
 let paidSessionIds = new Set();
 
 const statusLabels = {
@@ -33,6 +37,15 @@ const orderMessage = document.getElementById('orderMessage');
 const statusFilter = document.getElementById('statusFilter');
 const orderSearch = document.getElementById('orderSearch');
 const refreshButton = document.getElementById('refreshButton');
+const createOrderForm = document.getElementById('createOrderForm');
+const createOrderSession = document.getElementById('createOrderSession');
+const createOrderMenu = document.getElementById('createOrderMenu');
+const createOrderQuantity = document.getElementById('createOrderQuantity');
+const addDraftItemButton = document.getElementById('addDraftItemButton');
+const draftOrderItemsElement = document.getElementById('draftOrderItems');
+const draftOrderTotal = document.getElementById('draftOrderTotal');
+const createOrderButton = document.getElementById('createOrderButton');
+const createOrderEmployee = document.getElementById('createOrderEmployee');
 
 
 /* =====================================================
@@ -236,6 +249,199 @@ function updateSummary() {
     document.getElementById('completedOrders').textContent =
         unpaidOrders.filter(order => order.status === 'COMPLETED').length;
 
+}
+
+function updateCreateOrderAvailability() {
+    const quantity = Number(createOrderQuantity.value);
+    addDraftItemButton.disabled =
+        !createOrderMenu.value ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 99;
+
+    createOrderButton.disabled =
+        !createOrderSession.value ||
+        !currentEmployeeId ||
+        draftOrderItems.length === 0;
+}
+
+function populateCreateOrderOptions() {
+    const selectedSessionId = createOrderSession.value;
+    createOrderSession.replaceChildren();
+
+    const sessionPlaceholder = document.createElement('option');
+    sessionPlaceholder.value = '';
+    sessionPlaceholder.textContent = '請選擇使用中的桌位';
+    createOrderSession.appendChild(sessionPlaceholder);
+
+    activeSessions
+        .filter(session =>
+            session.status === 'ACTIVE' &&
+            !paidSessionIds.has(Number(session.sessionId))
+        )
+        .sort((first, second) => Number(first.sessionId) - Number(second.sessionId))
+        .forEach(session => {
+            const table = activeTables.find(candidate =>
+                Number(candidate.tableId) === Number(session.tableId)
+            );
+            const option = document.createElement('option');
+            option.value = String(session.sessionId);
+            option.textContent = `${table?.tableNumber || `桌位 ${session.tableId}`} · 用餐時段 #${session.sessionId}`;
+            createOrderSession.appendChild(option);
+        });
+
+    if (createOrderSession.options.length === 1) {
+        sessionPlaceholder.textContent = '目前沒有可建立訂單的用餐時段';
+    } else if (selectedSessionId) {
+        createOrderSession.value = selectedSessionId;
+    }
+
+    const selectedMenuId = createOrderMenu.value;
+    createOrderMenu.replaceChildren();
+
+    const menuPlaceholder = document.createElement('option');
+    menuPlaceholder.value = '';
+    menuPlaceholder.textContent = activeMenus.length > 0
+        ? '請選擇餐點'
+        : '目前沒有啟用中的餐點';
+    createOrderMenu.appendChild(menuPlaceholder);
+
+    activeMenus.forEach(menu => {
+        const option = document.createElement('option');
+        option.value = String(menu.id);
+        option.textContent = `${menu.menuName} · ${formatAmount(menu.price)}`;
+        createOrderMenu.appendChild(option);
+    });
+
+    if (selectedMenuId && activeMenus.some(menu => String(menu.id) === selectedMenuId)) {
+        createOrderMenu.value = selectedMenuId;
+    }
+
+    createOrderMenu.disabled = activeMenus.length === 0;
+    createOrderEmployee.textContent = currentEmployeeId
+        ? `目前員工：#${currentEmployeeId}`
+        : '無法確認目前員工';
+    updateCreateOrderAvailability();
+}
+
+function renderDraftOrderItems() {
+    draftOrderItemsElement.replaceChildren();
+
+    if (draftOrderItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'draft-order-empty';
+        empty.textContent = '尚未加入餐點';
+        draftOrderItemsElement.appendChild(empty);
+        draftOrderTotal.textContent = formatAmount(0);
+        updateCreateOrderAvailability();
+        return;
+    }
+
+    const total = draftOrderItems.reduce((sum, item) =>
+        sum + item.unitPrice * item.quantity, 0);
+
+    draftOrderItems.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'draft-order-row';
+
+        const name = document.createElement('span');
+        name.className = 'draft-order-name';
+        name.textContent = item.menuName;
+
+        const quantity = document.createElement('span');
+        quantity.className = 'draft-order-quantity';
+        quantity.textContent = `× ${item.quantity}`;
+
+        const subtotal = document.createElement('span');
+        subtotal.className = 'draft-order-subtotal';
+        subtotal.textContent = formatAmount(item.unitPrice * item.quantity);
+
+        const removeButton = createButton('移除', 'draft-remove-button', () => {
+            draftOrderItems.splice(index, 1);
+            renderDraftOrderItems();
+        });
+
+        row.append(name, quantity, subtotal, removeButton);
+        draftOrderItemsElement.appendChild(row);
+    });
+
+    draftOrderTotal.textContent = formatAmount(total);
+    updateCreateOrderAvailability();
+}
+
+function addDraftMenuItem() {
+    const menu = activeMenus.find(candidate =>
+        Number(candidate.id) === Number(createOrderMenu.value)
+    );
+    const quantity = Number(createOrderQuantity.value);
+
+    if (!menu || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+        showMessage('請選擇餐點並輸入 1 至 99 的數量。', 'error');
+        return;
+    }
+
+    const existingItem = draftOrderItems.find(item =>
+        Number(item.menuId) === Number(menu.id)
+    );
+    if (existingItem) {
+        existingItem.quantity += quantity;
+    } else {
+        draftOrderItems.push({
+            menuId: Number(menu.id),
+            menuName: menu.menuName,
+            unitPrice: Number(menu.price),
+            quantity
+        });
+    }
+
+    createOrderMenu.value = '';
+    createOrderQuantity.value = '1';
+    clearMessage();
+    renderDraftOrderItems();
+}
+
+async function submitNewOrder(event) {
+    event.preventDefault();
+
+    if (!createOrderSession.value || !currentEmployeeId || draftOrderItems.length === 0) {
+        showMessage('請選擇用餐時段並加入至少一項餐點。', 'error');
+        return;
+    }
+
+    createOrderButton.disabled = true;
+    createOrderButton.textContent = '建立中…';
+
+    try {
+        const response = await apiFetch('/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sessionId: Number(createOrderSession.value),
+                employeeId: Number(currentEmployeeId),
+                items: draftOrderItems.map(item => ({
+                    menuId: item.menuId,
+                    quantity: item.quantity
+                }))
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(await getErrorMessage(response, '建立訂單失敗。'));
+        }
+
+        const createdOrder = await response.json();
+        draftOrderItems = [];
+        renderDraftOrderItems();
+        statusFilter.value = 'ALL';
+        orderSearch.value = '';
+        showMessage(`訂單 #${createdOrder.orderId} 已建立。`);
+        await loadOrders();
+    } catch (error) {
+        showMessage(error.message, 'error');
+    } finally {
+        createOrderButton.textContent = '建立訂單';
+        updateCreateOrderAvailability();
+    }
 }
 
 
@@ -1032,11 +1238,33 @@ async function loadOrders() {
                 .map(payment => Number(payment.sessionId))
         );
         try {
-            const menusResponse = await apiFetch('/menus/active');
-            activeMenus = menusResponse.ok ? await menusResponse.json() : [];
-        } catch (menuError) {
-            console.error('Load active menus error:', menuError);
+            const [menusResponse, sessionsResponse, tablesResponse, employeeResponse] = await Promise.all([
+                apiFetch('/menus/active'),
+                apiFetch('/dining-sessions'),
+                apiFetch('/dining-tables'),
+                apiFetch('/employees/me')
+            ]);
+
+            if (![menusResponse, sessionsResponse, tablesResponse, employeeResponse].every(item => item.ok)) {
+                throw new Error('無法載入建立訂單所需資料，請重新整理頁面。');
+            }
+
+            [activeMenus, activeSessions, activeTables] = await Promise.all([
+                menusResponse.json(),
+                sessionsResponse.json(),
+                tablesResponse.json()
+            ]);
+            const employee = await employeeResponse.json();
+            currentEmployeeId = Number(employee.employeeId) || null;
+            populateCreateOrderOptions();
+        } catch (optionError) {
+            console.error('Load create-order options error:', optionError);
             activeMenus = [];
+            activeSessions = [];
+            activeTables = [];
+            currentEmployeeId = null;
+            populateCreateOrderOptions();
+            showMessage(optionError.message || '無法載入建立訂單所需資料。', 'error');
         }
 
         updateSummary();
@@ -1083,6 +1311,14 @@ refreshButton.addEventListener('click', () => {
     loadOrders();
 
 });
+
+createOrderMenu.addEventListener('change', updateCreateOrderAvailability);
+createOrderQuantity.addEventListener('input', updateCreateOrderAvailability);
+createOrderSession.addEventListener('change', updateCreateOrderAvailability);
+addDraftItemButton.addEventListener('click', addDraftMenuItem);
+createOrderForm.addEventListener('submit', submitNewOrder);
+
+renderDraftOrderItems();
 
 
 /* =====================================================

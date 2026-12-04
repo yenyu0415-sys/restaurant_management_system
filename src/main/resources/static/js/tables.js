@@ -49,6 +49,8 @@ let currentOrders = [];
 let durationTimer = null;
 let isSubmitting = false;
 const MAX_GUEST_COUNT = 6;
+const HISTORY_PAGE_SIZE = 6;
+let historyVisibleLimit = HISTORY_PAGE_SIZE;
 
 /* =====================================================
    4. CSRF TOKEN
@@ -996,7 +998,7 @@ function displayHistory() {
         return;
     }
 
-    completedSessions.forEach(session => {
+    completedSessions.slice(0, historyVisibleLimit).forEach(session => {
 
         const details = document.createElement("details");
         details.className = "history-details";
@@ -1062,6 +1064,27 @@ function displayHistory() {
 
         historyList.appendChild(details);
     });
+
+    if (completedSessions.length > HISTORY_PAGE_SIZE) {
+        const moreButton = document.createElement("button");
+        moreButton.type = "button";
+        moreButton.className = "history-more-button";
+        moreButton.setAttribute(
+            "aria-expanded",
+            String(historyVisibleLimit >= completedSessions.length)
+        );
+        moreButton.textContent = historyVisibleLimit >= completedSessions.length
+            ? "收起較舊紀錄"
+            : `顯示較舊紀錄（剩餘 ${completedSessions.length - historyVisibleLimit} 筆）`;
+        moreButton.addEventListener("click", () => {
+            historyVisibleLimit = historyVisibleLimit >= completedSessions.length
+                ? HISTORY_PAGE_SIZE
+                : Math.min(historyVisibleLimit + HISTORY_PAGE_SIZE, completedSessions.length);
+            displayHistory();
+            historyList.querySelector(".history-more-button")?.focus();
+        });
+        historyList.appendChild(moreButton);
+    }
 }
 
 /* =====================================================

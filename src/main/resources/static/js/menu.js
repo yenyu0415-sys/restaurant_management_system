@@ -28,7 +28,6 @@ const menuListMessage = document.getElementById("menuListMessage");
 
 const addMenuButton = document.getElementById("addMenuButton");
 
-
 // ========================================
 // MESSAGE HELPER
 // ========================================
@@ -47,7 +46,6 @@ function hideMessage(element) {
     element.textContent = "";
     element.hidden = true;
 }
-
 
 // ========================================
 // API ERROR HANDLER
@@ -83,12 +81,9 @@ async function handleApiResponse(response) {
     return text ? JSON.parse(text) : null;
 }
 
-
 // ========================================
 // CSRF TOKEN
 // Spring Security CookieCsrfTokenRepository
-// Cookie: XSRF-TOKEN
-// Header: X-XSRF-TOKEN
 // ========================================
 
 async function getCsrfToken() {
@@ -111,7 +106,6 @@ async function getCsrfToken() {
 
     return data.token;
 }
-
 
 // ========================================
 // COMMON API REQUEST
@@ -145,7 +139,6 @@ async function apiFetch(url, options = {}) {
     });
 }
 
-
 // ========================================
 // CURRENCY FORMAT
 // ========================================
@@ -164,7 +157,6 @@ function formatPrice(price) {
         maximumFractionDigits: 0
     }).format(amount);
 }
-
 
 // ========================================
 // LOAD MENUS
@@ -220,7 +212,6 @@ async function loadMenus() {
     }
 }
 
-
 // ========================================
 // UPDATE MENU SUMMARY
 // ========================================
@@ -248,7 +239,6 @@ function updateMenuSummary() {
     }
 }
 
-
 // ========================================
 // UPDATE CATEGORY OPTIONS
 // ========================================
@@ -268,7 +258,7 @@ function updateCategoryOptions() {
                     category.trim()
                 )
         )
-    ].sort((a, b) => a.localeCompare(b, "zh-TW"));
+    ].sort((a, b) => a.localeCompare(b, "en"));
 
     menuCategoryFilter.innerHTML = `
         <option value="">所有分類</option>
@@ -289,9 +279,8 @@ function updateCategoryOptions() {
     }
 }
 
-
 // ========================================
-// FILTER MENUS
+// FILTER AND SORT MENUS
 // ========================================
 
 function getFilteredMenus() {
@@ -308,28 +297,66 @@ function getFilteredMenus() {
         ? menuStatusFilter.value
         : "all";
 
-    return allMenus.filter(menu => {
+    // Custom category display order
+    const categoryOrder = [
+        "Rice",
+        "Noodle",
+        "Burger",
+        "Side",
+        "Soup",
+        "Dessert"
+    ];
 
-        const name = String(menu.menuName || "").toLowerCase();
+    return allMenus
 
-        const matchesKeyword = name.includes(keyword);
+        // 1. Search and filter
+        .filter(menu => {
 
-        const matchesCategory =
-            !category || menu.category === category;
+            const name = String(menu.menuName || "").toLowerCase();
 
-        const matchesStatus =
-            status === "all" ||
-            (status === "active" && menu.active === true) ||
-            (status === "inactive" && menu.active === false);
+            const matchesKeyword = name.includes(keyword);
 
-        return (
-            matchesKeyword &&
-            matchesCategory &&
-            matchesStatus
-        );
-    });
+            const matchesCategory =
+                !category || menu.category === category;
+
+            const matchesStatus =
+                status === "all" ||
+                (status === "active" && menu.active === true) ||
+                (status === "inactive" && menu.active === false);
+
+            return (
+                matchesKeyword &&
+                matchesCategory &&
+                matchesStatus
+            );
+        })
+
+        // 2. Sort by custom category order
+        .sort((a, b) => {
+
+            const categoryA = String(a.category || "");
+            const categoryB = String(b.category || "");
+
+            const indexA = categoryOrder.indexOf(categoryA);
+            const indexB = categoryOrder.indexOf(categoryB);
+
+            const orderA = indexA === -1
+                ? categoryOrder.length
+                : indexA;
+
+            const orderB = indexB === -1
+                ? categoryOrder.length
+                : indexB;
+
+            if (orderA !== orderB) {
+                return orderA - orderB;
+            }
+
+            // 3. Sort menu names inside each category
+            return String(a.menuName || "")
+                .localeCompare(String(b.menuName || ""), "en");
+        });
 }
-
 
 // ========================================
 // RENDER MENUS
@@ -394,30 +421,74 @@ function renderMenus() {
         const actionCell = document.createElement("td");
         actionCell.className = "actions";
 
-        // Edit Button
+        // Unified sliding action control
+        const actionSwitch = document.createElement("div");
+
+        actionSwitch.className = "menu-action-switch";
+        actionSwitch.setAttribute("role", "group");
+
+        actionSwitch.setAttribute(
+            "aria-label",
+            `餐點操作：${menu.menuName || ""}`
+        );
+
+        const slider = document.createElement("span");
+
+        slider.className = "menu-action-slider";
+        slider.setAttribute("aria-hidden", "true");
+
+        // Edit option
         const editButton = document.createElement("button");
 
         editButton.type = "button";
-        editButton.className = "edit-btn";
+        editButton.className = "menu-action-option edit-option";
         editButton.textContent = "編輯";
 
         editButton.addEventListener("click", () => {
+
+            actionSwitch.classList.remove("delete-selected");
+            actionSwitch.classList.add("edit-selected");
+
             editMenu(menu.id);
         });
 
-        actionCell.appendChild(editButton);
+        // Permanent delete option
+        const deleteButton = document.createElement("button");
 
-        // Availability switch: right/on means supplied; left/off means paused.
+        deleteButton.type = "button";
+        deleteButton.className = "menu-action-option delete-option";
+        deleteButton.textContent = "永久刪除";
+
+        deleteButton.addEventListener("click", () => {
+
+            actionSwitch.classList.remove("edit-selected");
+            actionSwitch.classList.add("delete-selected");
+
+            permanentlyDeleteMenu(menu.id);
+        });
+
+        actionSwitch.appendChild(slider);
+        actionSwitch.appendChild(editButton);
+        actionSwitch.appendChild(deleteButton);
+
+        actionCell.appendChild(actionSwitch);
+
+        // Availability switch
         const statusSwitch = document.createElement("input");
+
         statusSwitch.type = "checkbox";
         statusSwitch.className = "menu-status-switch";
         statusSwitch.checked = menu.active === true;
+
         statusSwitch.setAttribute("role", "switch");
+
         statusSwitch.setAttribute(
             "aria-label",
             `${menu.active ? "停用" : "啟用"}餐點 ${menu.menuName || ""}`
         );
+
         statusSwitch.addEventListener("change", () => {
+
             if (menu.active) {
                 deactivateMenu(menu.id, statusSwitch);
             } else {
@@ -426,8 +497,10 @@ function renderMenus() {
         });
 
         const switchLabel = document.createElement("label");
+
         switchLabel.className = "menu-status-control";
         switchLabel.appendChild(statusSwitch);
+
         actionCell.appendChild(switchLabel);
 
         row.appendChild(nameCell);
@@ -439,7 +512,6 @@ function renderMenus() {
         menuTableBody.appendChild(row);
     });
 }
-
 
 // ========================================
 // ADD MENU
@@ -517,11 +589,8 @@ if (menuForm) {
 
             await loadMenus();
 
-            showMessage(
-                menuFormMessage,
-                "餐點新增成功！",
-                "success"
-            );
+            // Hide success message after adding a menu
+            hideMessage(menuFormMessage);
 
         } catch (error) {
 
@@ -544,7 +613,6 @@ if (menuForm) {
         }
     });
 }
-
 
 // ========================================
 // EDIT MENU
@@ -629,6 +697,56 @@ async function editMenu(id) {
     }
 }
 
+// ========================================
+// PERMANENT DELETE MENU
+// ========================================
+
+async function permanentlyDeleteMenu(id) {
+
+    const menu = allMenus.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!menu) {
+        alert("找不到這項餐點。");
+        return;
+    }
+
+    const confirmed = confirm(
+        `確定要永久刪除「${menu.menuName}」嗎？\n\n` +
+        "此操作無法復原。\n" +
+        "若此餐點已有訂單紀錄，系統將拒絕刪除。"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await apiFetch(
+            `/menus/${id}/permanent`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        await handleApiResponse(response);
+
+        await loadMenus();
+
+        // Hide success message after permanent deletion
+        hideMessage(menuListMessage);
+
+    } catch (error) {
+
+        console.error("Permanent delete error:", error);
+
+        showMessage(
+            menuListMessage,
+            `無法永久刪除：${error.message}`,
+            "error"
+        );
+    }
+}
 
 // ========================================
 // ACTIVATE MENU
@@ -681,7 +799,6 @@ async function activateMenu(id, button) {
     }
 }
 
-
 // ========================================
 // DEACTIVATE MENU
 // ========================================
@@ -730,7 +847,6 @@ async function deactivateMenu(id, button) {
     }
 }
 
-
 // ========================================
 // SEARCH AND FILTER EVENTS
 // ========================================
@@ -768,7 +884,6 @@ if (resetMenuFilters) {
         hideMessage(menuListMessage);
     });
 }
-
 
 // ========================================
 // INITIAL LOAD

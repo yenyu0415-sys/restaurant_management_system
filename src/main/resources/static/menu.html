@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 
@@ -9,7 +8,7 @@
     <title>餐點管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/menu.js?v=3" defer></script>
+    <script src="/js/menu.js?v=5" defer></script>
 
     <style>
         /* ========================================
@@ -31,14 +30,11 @@
             width: 145px;
             height: 145px;
             flex-shrink: 0;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             background: var(--primary-orange-light);
             border-radius: 50%;
-
             font-size: 70px;
         }
 
@@ -55,11 +51,9 @@
         .menu-panel {
             margin-bottom: 24px;
             padding: 22px;
-
             background: #FFFFFF;
             border: 1px solid var(--border-light);
             border-radius: var(--radius-large);
-
             box-shadow: var(--shadow);
         }
 
@@ -68,7 +62,6 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-
             margin-bottom: 20px;
         }
 
@@ -86,14 +79,11 @@
             width: 42px;
             height: 42px;
             flex-shrink: 0;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             background: var(--primary-orange-light);
             border-radius: 11px;
-
             font-size: 21px;
         }
 
@@ -123,20 +113,16 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 15px;
-
             margin-bottom: 22px;
         }
 
         .menu-summary-item {
             position: relative;
             overflow: hidden;
-
             padding: 17px 19px;
-
             background: #FFFFFF;
             border: 1px solid var(--border-light);
             border-left: 4px solid var(--primary-orange);
-
             border-radius: var(--radius-medium);
             box-shadow: var(--shadow);
         }
@@ -144,7 +130,6 @@
         .menu-summary-item span {
             display: block;
             margin-bottom: 7px;
-
             color: var(--text-secondary);
             font-size: 12px;
             font-weight: 600;
@@ -163,10 +148,8 @@
             grid-template-columns: 1.5fr 1fr 1fr auto;
             align-items: end;
             gap: 12px;
-
             margin-bottom: 20px;
             padding: 17px;
-
             background: #FFFAF5;
             border: 1px solid var(--border-light);
             border-radius: var(--radius-medium);
@@ -212,6 +195,74 @@
         .menu-table td.actions {
             white-space: nowrap;
         }
+
+        /* ========================================
+           UNIFIED SLIDING MENU ACTION
+           ======================================== */
+
+        .menu-action-switch {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            width: 142px;
+            height: 36px;
+            padding: 3px;
+            background: #F1F3F5;
+            border: 1px solid #E3E7EB;
+            border-radius: 999px;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+
+        .menu-action-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: calc(50% - 3px);
+            height: 28px;
+            background: #FFFFFF;
+            border-radius: 999px;
+            box-shadow: 0 1px 4px rgba(38, 53, 71, .13);
+            transform: translateX(0);
+            transition: transform .22s ease;
+        }
+
+        .menu-action-switch.delete-selected .menu-action-slider {
+            transform: translateX(100%);
+        }
+
+        .menu-action-option {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 28px;
+            min-height: 28px;
+            padding: 0 4px;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .menu-action-switch.edit-selected .edit-option {
+            color: #2563EB;
+        }
+
+        .menu-action-switch.delete-selected .delete-option {
+            color: #DC2626;
+        }
+
+        .menu-action-option:focus-visible {
+            outline: 2px solid var(--primary-orange);
+            outline-offset: -2px;
+        }
+
+        /* Status switch */
 
         .menu-status-control {
             display: inline-flex;
@@ -285,7 +336,6 @@
             display: block;
             margin-top: 15px;
             padding: 12px 15px;
-
             border-radius: var(--radius-small);
             font-size: 13px;
         }
@@ -295,11 +345,9 @@
         .menu-footer-note {
             margin-top: 22px;
             padding: 15px 18px;
-
             background: #FFFFFF;
             border: 1px solid var(--border-light);
             border-radius: var(--radius-medium);
-
             color: var(--text-secondary);
             font-size: 12px;
         }
@@ -311,7 +359,6 @@
         /* Responsive */
 
         @media (max-width: 900px) {
-
             .menu-toolbar {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -322,7 +369,6 @@
         }
 
         @media (max-width: 600px) {
-
             .menu-hero-visual {
                 width: 95px;
                 height: 95px;
@@ -356,7 +402,6 @@
         }
 
         @media (max-width: 380px) {
-
             .menu-hero-visual {
                 display: none;
             }
@@ -370,20 +415,13 @@
 
 <body>
 
-<!-- ========================================
-     HEADER
-     ======================================== -->
-
 <header>
 
     <div class="header-brand">
-
         <h1>餐廳管理系統</h1>
-
         <p class="header-subtitle">
             員工管理後台
         </p>
-
     </div>
 
     <nav aria-label="主要導覽">
@@ -410,8 +448,8 @@
             付款管理
         </a>
 
-        <!-- LOGOUT -->
         <form id="logoutForm" action="/logout" method="post">
+
             <input
                     type="hidden"
                     id="logoutCsrfToken"
@@ -425,16 +463,12 @@
             >
                 載入中...
             </button>
+
         </form>
 
     </nav>
 
 </header>
-
-
-<!-- ========================================
-     MAIN CONTENT
-     ======================================== -->
 
 <main>
 
@@ -464,10 +498,7 @@
 
     </section>
 
-
-    <!-- ========================================
-         ADD MENU
-         ======================================== -->
+    <!-- ADD MENU -->
 
     <section class="menu-panel menu-form-section">
 
@@ -494,7 +525,6 @@
 
         </div>
 
-
         <form id="menuForm" class="menu-form">
 
             <div class="menu-form-grid">
@@ -515,7 +545,6 @@
 
                 </div>
 
-
                 <div class="form-group">
 
                     <label for="category">
@@ -531,7 +560,6 @@
                     >
 
                 </div>
-
 
                 <div class="form-group">
 
@@ -552,7 +580,6 @@
 
             </div>
 
-
             <button
                     type="submit"
                     id="addMenuButton"
@@ -563,7 +590,6 @@
 
         </form>
 
-
         <p
                 id="menuFormMessage"
                 class="message"
@@ -573,10 +599,7 @@
 
     </section>
 
-
-    <!-- ========================================
-         MENU LIST
-         ======================================== -->
+    <!-- MENU LIST -->
 
     <section class="menu-panel">
 
@@ -603,45 +626,26 @@
 
         </div>
 
-
         <!-- MENU SUMMARY -->
 
         <div class="menu-summary">
 
             <div class="menu-summary-item">
-
                 <span>餐點總數</span>
-
-                <strong id="menuTotalCount">
-                    0
-                </strong>
-
+                <strong id="menuTotalCount">0</strong>
             </div>
 
-
             <div class="menu-summary-item">
-
                 <span>啟用中</span>
-
-                <strong id="menuActiveCount">
-                    0
-                </strong>
-
+                <strong id="menuActiveCount">0</strong>
             </div>
 
-
             <div class="menu-summary-item">
-
                 <span>已停用</span>
-
-                <strong id="menuInactiveCount">
-                    0
-                </strong>
-
+                <strong id="menuInactiveCount">0</strong>
             </div>
 
         </div>
-
 
         <!-- SEARCH AND FILTER -->
 
@@ -661,7 +665,6 @@
 
             </div>
 
-
             <div class="form-group">
 
                 <label for="menuCategoryFilter">
@@ -677,7 +680,6 @@
                 </select>
 
             </div>
-
 
             <div class="form-group">
 
@@ -703,7 +705,6 @@
 
             </div>
 
-
             <button
                     type="button"
                     id="resetMenuFilters"
@@ -713,7 +714,6 @@
             </button>
 
         </div>
-
 
         <!-- MENU TABLE -->
 
@@ -733,7 +733,6 @@
 
                 </thead>
 
-
                 <tbody id="menuTableBody">
 
                 <tr>
@@ -748,14 +747,12 @@
 
         </div>
 
-
         <p
                 id="menuListMessage"
                 class="message"
                 role="status"
                 hidden
         ></p>
-
 
         <!-- FOOTNOTE -->
 
@@ -772,11 +769,6 @@
 
 </main>
 
-
-<!-- ========================================
-     FOOTER
-     ======================================== -->
-
 <footer>
 
     <p>
@@ -785,10 +777,7 @@
 
 </footer>
 
-
-<!-- ========================================
-     LOGOUT CSRF INITIALIZATION
-     ======================================== -->
+<!-- LOGOUT CSRF INITIALIZATION -->
 
 <script>
 

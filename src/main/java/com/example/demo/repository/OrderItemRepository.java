@@ -31,4 +31,7 @@ public interface OrderItemRepository
     );
 
     List<OrderItem> findByOrder_OrderId(Long orderId);
+
+    // 해당 메뉴가 과거 주문에 사용되었는지 확인
+    boolean existsByMenu_Id(Long menuId);
 }

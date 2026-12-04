@@ -969,7 +969,8 @@
 
                 const date = document.createElement('span');
                 date.className = 'payment-record-date';
-                date.textContent = String(payment.paidAt ?? '').replace('T', ' ') || '-';
+                date.textContent =
+                    `結帳時間：${String(payment.paidAt ?? '').replace('T', ' ') || '時間未提供'}`;
 
                 const amount = document.createElement('strong');
                 amount.className = 'payment-record-amount';

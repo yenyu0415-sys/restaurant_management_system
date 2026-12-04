@@ -1,4 +1,3 @@
-
 /* =====================================================
    RESTAURANT MANAGEMENT SYSTEM
    ORDER MANAGEMENT
@@ -286,7 +285,7 @@ function populateCreateOrderOptions() {
             );
             const option = document.createElement('option');
             option.value = String(session.sessionId);
-            option.textContent = `${table?.tableNumber || `桌位 ${session.tableId}`} · 用餐時段 #${session.sessionId}`;
+            option.textContent = `${table?.tableNumber ? `${table.tableNumber} 桌` : `桌位 ${session.tableId}`}`;
             createOrderSession.appendChild(option);
         });
 
@@ -695,6 +694,7 @@ async function removeMenuItem(itemId, orderId, button) {
     }
 }
 
+
 /* =====================================================
    14. CREATE ORDER CARD
 ===================================================== */
@@ -703,7 +703,6 @@ function createOrderCard(order) {
 
     const card = document.createElement('article');
     card.className = 'order-card';
-
 
     /* HEADER */
 
@@ -723,30 +722,32 @@ function createOrderCard(order) {
 
     header.append(title, status);
 
-
     /* BODY */
 
     const body = document.createElement('div');
     body.className = 'order-card-body';
 
-
-    /* META */
+    /* META: SEATING TIME + EMPLOYEE */
 
     const meta = document.createElement('div');
     meta.className = 'order-meta';
 
+    // 取得此訂單所屬用餐時段的實際入座時間
     const sessionInfo = document.createElement('div');
     sessionInfo.className = 'meta-item';
 
     const sessionIcon = document.createElement('span');
     sessionIcon.className = 'meta-icon';
-    sessionIcon.textContent = '▰';
+    sessionIcon.textContent = '◷';
+
+    const sessionStartedAt = getSessionStartedAt(order.sessionId);
 
     sessionInfo.append(
         sessionIcon,
-        document.createTextNode(` 用餐時段：${order.sessionId ?? '-'}`)
+        document.createTextNode(` 入座時間：${formatDate(sessionStartedAt)}`)
     );
 
+    // 員工編號
     const employeeInfo = document.createElement('div');
     employeeInfo.className = 'meta-item';
 
@@ -761,12 +762,7 @@ function createOrderCard(order) {
 
     meta.append(sessionInfo, employeeInfo);
 
-
-    /* =================================================
-       ITEMS
-       Backend JSON field: items
-       Keep itemResponses as fallback for compatibility
-    ================================================= */
+    /* ITEMS */
 
     const itemsSection = document.createElement('div');
     itemsSection.className = 'order-items';
@@ -852,16 +848,25 @@ function createOrderCard(order) {
                 cancelled.textContent = `（已取消 ${item.cancelledQuantity}）`;
                 name.appendChild(cancelled);
             }
+
             row.append(name);
+
             const lineActions = document.createElement('span');
             lineActions.style.cssText = 'display:flex;align-items:center;gap:5px;white-space:nowrap';
             lineActions.appendChild(price);
-            if (['PENDING', 'PREPARING'].includes(order.status) && (item.cancelledQuantity ?? 0) === 0) {
-                lineActions.appendChild(createButton('刪除', 'item-edit-button', button =>
-                    removeMenuItem(item.orderItemId, order.orderId, button)));
-            }
-            row.appendChild(lineActions);
 
+            if (
+                ['PENDING', 'PREPARING'].includes(order.status) &&
+                (item.cancelledQuantity ?? 0) === 0
+            ) {
+                lineActions.appendChild(
+                    createButton('刪除', 'item-edit-button', button =>
+                        removeMenuItem(item.orderItemId, order.orderId, button)
+                    )
+                );
+            }
+
+            row.appendChild(lineActions);
             itemsSection.appendChild(row);
 
         });
@@ -876,36 +881,55 @@ function createOrderCard(order) {
 
     }
 
-
     if (['PENDING', 'PREPARING'].includes(order.status)) {
         const controls = document.createElement('div');
         controls.className = 'add-item-controls';
+
         const menuSelect = document.createElement('select');
         menuSelect.setAttribute('aria-label', '選擇新增餐點');
+
         const placeholder = document.createElement('option');
         placeholder.value = '';
         placeholder.textContent = '選擇餐點…';
         menuSelect.appendChild(placeholder);
+
         activeMenus.forEach(menu => {
             const option = document.createElement('option');
             option.value = menu.id;
             option.textContent = `${menu.menuName}（${formatAmount(menu.price)}）`;
             menuSelect.appendChild(option);
         });
+
         const quantityInput = document.createElement('input');
         quantityInput.type = 'number';
         quantityInput.min = '1';
         quantityInput.step = '1';
         quantityInput.value = '1';
         quantityInput.setAttribute('aria-label', '數量');
+
         const addButton = createButton('＋新增', 'item-edit-button', button => {
-            if (!menuSelect.value || !Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 1) {
+            if (
+                !menuSelect.value ||
+                !Number.isInteger(Number(quantityInput.value)) ||
+                Number(quantityInput.value) < 1
+            ) {
                 showMessage('請選擇餐點並輸入有效數量', 'error');
                 return;
             }
-            addMenuItem(order.orderId, menuSelect.value, quantityInput.value, button);
+
+            addMenuItem(
+                order.orderId,
+                menuSelect.value,
+                quantityInput.value,
+                button
+            );
         });
-        if (activeMenus.length === 0) { menuSelect.disabled = true; addButton.disabled = true; }
+
+        if (activeMenus.length === 0) {
+            menuSelect.disabled = true;
+            addButton.disabled = true;
+        }
+
         controls.append(menuSelect, quantityInput, addButton);
         itemsSection.appendChild(controls);
     }
@@ -927,10 +951,8 @@ function createOrderCard(order) {
     totalAmount.textContent = formatAmount(order.totalAmount);
 
     if (order.status === 'CANCELLED') {
-
         totalAmount.style.textDecoration = 'line-through';
         totalAmount.style.color = '#999999';
-
     }
 
     total.append(totalLabel, totalAmount);
@@ -949,9 +971,7 @@ function createOrderCard(order) {
         cancelledNote.style.marginTop = '5px';
 
         total.appendChild(cancelledNote);
-
     }
-
 
     /* FOOTER */
 
@@ -964,9 +984,6 @@ function createOrderCard(order) {
 
     const actions = document.createElement('div');
     actions.className = 'order-actions';
-
-
-    /* PENDING */
 
     if (order.status === 'PENDING') {
 
@@ -990,12 +1007,7 @@ function createOrderCard(order) {
             )
         );
 
-    }
-
-
-    /* PREPARING */
-
-    else if (order.status === 'PREPARING') {
+    } else if (order.status === 'PREPARING') {
 
         actions.appendChild(
             createButton(
@@ -1017,12 +1029,7 @@ function createOrderCard(order) {
             )
         );
 
-    }
-
-
-    /* COMPLETED */
-
-    else if (order.status === 'COMPLETED') {
+    } else if (order.status === 'COMPLETED') {
 
         const label = document.createElement('span');
 
@@ -1033,12 +1040,7 @@ function createOrderCard(order) {
 
         actions.appendChild(label);
 
-    }
-
-
-    /* CANCELLED */
-
-    else if (order.status === 'CANCELLED') {
+    } else if (order.status === 'CANCELLED') {
 
         actions.appendChild(
             createButton(
@@ -1050,7 +1052,6 @@ function createOrderCard(order) {
 
     }
 
-
     footer.append(time, actions);
 
     body.append(meta, itemsSection, total, footer);
@@ -1058,10 +1059,53 @@ function createOrderCard(order) {
     card.append(header, body);
 
     return card;
-
 }
 
-function createSessionOrderCard(sessionId, orders, allSessionOrders = orders) {
+
+/* =====================================================
+   14-1. GET DINING SESSION START TIME
+===================================================== */
+
+function getSessionStartedAt(sessionId) {
+
+    if (sessionId === null || sessionId === undefined) {
+        return null;
+    }
+
+    const session = activeSessions.find(candidate =>
+        Number(candidate.sessionId) === Number(sessionId)
+    );
+
+    return session?.startedAt ?? null;
+}
+
+
+/* =====================================================
+   14-2. GET TABLE NUMBER
+===================================================== */
+
+function getSessionTableNumber(sessionId) {
+
+    const session = activeSessions.find(candidate =>
+        Number(candidate.sessionId) === Number(sessionId)
+    );
+
+    if (!session) return null;
+
+    const table = activeTables.find(candidate =>
+        Number(candidate.tableId) === Number(session.tableId)
+    );
+
+    return table?.tableNumber ?? null;
+}
+
+
+/* =====================================================
+   14-3. GROUPED SESSION ORDER CARD
+===================================================== */
+
+function createSessionOrderCard(sessionId, tableNumber, orders, allSessionOrders = orders) {
+
     const card = document.createElement('article');
     card.className = 'order-card session-order-group';
 
@@ -1069,13 +1113,44 @@ function createSessionOrderCard(sessionId, orders, allSessionOrders = orders) {
     header.className = 'session-order-group-header';
 
     const title = document.createElement('h3');
-    title.textContent = `用餐時段 #${sessionId ?? '-'}`;
+    title.textContent = tableNumber
+        ? `${tableNumber} 桌`
+        : '桌號未提供';
+
+    // 合併群組內訂單與此用餐時段的所有未結帳訂單
+    const employeeSourceOrders = [...allSessionOrders, ...orders];
+
+    const employeeIds = [...new Set(
+        employeeSourceOrders
+            .map(order => order.employeeId)
+            .filter(employeeId =>
+                employeeId !== null &&
+                employeeId !== undefined &&
+                String(employeeId).trim() !== ''
+            )
+            .map(employeeId => String(employeeId).trim())
+    )].sort((first, second) => {
+        const firstNumber = Number(first);
+        const secondNumber = Number(second);
+
+        if (Number.isFinite(firstNumber) && Number.isFinite(secondNumber)) {
+            return firstNumber - secondNumber;
+        }
+
+        return first.localeCompare(second);
+    });
+
+    const employeeInfo = document.createElement('span');
+    employeeInfo.className = 'session-order-count';
+    employeeInfo.textContent = employeeIds.length > 0
+        ? `員工：${employeeIds.join('、')}`
+        : '員工：未提供';
 
     const count = document.createElement('span');
     count.className = 'session-order-count';
     count.textContent = `${orders.length} 筆訂單`;
 
-    header.append(title, count);
+    header.append(title, employeeInfo, count);
     card.appendChild(header);
 
     const entries = document.createElement('div');
@@ -1098,7 +1173,7 @@ function createSessionOrderCard(sessionId, orders, allSessionOrders = orders) {
     total.className = 'session-order-total';
 
     const totalLabel = document.createElement('span');
-    totalLabel.textContent = '總金額';
+    totalLabel.textContent = '本桌累計金額';
 
     const totalAmount = document.createElement('strong');
     totalAmount.className = 'session-order-total-amount';
@@ -1106,6 +1181,7 @@ function createSessionOrderCard(sessionId, orders, allSessionOrders = orders) {
 
     total.append(totalLabel, totalAmount);
     card.appendChild(total);
+
     return card;
 }
 
@@ -1129,61 +1205,84 @@ function renderOrders() {
             selectedStatus === 'ALL' ||
             order.status === selectedStatus;
 
+        const tableNumber = order.sessionId == null
+            ? ''
+            : String(getSessionTableNumber(order.sessionId) ?? '').toLowerCase();
+
         const matchesSearch =
-            String(order.orderId)
-                .toLowerCase()
-                .includes(searchValue);
+            String(order.orderId).toLowerCase().includes(searchValue) ||
+            tableNumber.includes(searchValue);
 
         return matchesStatus && matchesSearch;
-
     });
 
     orderList.replaceChildren();
 
     const groupedOrders = new Map();
+
     filteredOrders.forEach(order => {
+
         const groupKey = order.sessionId == null
             ? `order-${order.orderId}`
             : `session-${order.sessionId}`;
+
         if (!groupedOrders.has(groupKey)) {
+
             groupedOrders.set(groupKey, {
                 sessionId: order.sessionId,
+                tableNumber: order.sessionId == null
+                    ? null
+                    : getSessionTableNumber(order.sessionId),
                 orders: []
             });
+
         }
+
         groupedOrders.get(groupKey).orders.push(order);
+
     });
 
     const sessionGroups = [...groupedOrders.values()];
+
     orderCount.textContent =
-        `顯示 ${filteredOrders.length} 筆訂單（${sessionGroups.length} 張卡片；未結帳共 ${unpaidOrders.length} 筆）`;
+        `顯示 ${filteredOrders.length} 筆訂單（${sessionGroups.length} 個群組；未結帳共 ${unpaidOrders.length} 筆）`;
 
     if (filteredOrders.length === 0) {
 
         const empty = document.createElement('div');
-
         empty.className = 'order-empty';
         empty.textContent = unpaidOrders.length === 0
             ? '目前沒有未結帳訂單。已結帳紀錄可於付款管理查看。'
             : '目前沒有符合條件的訂單。';
 
         orderList.appendChild(empty);
-
         return;
-
     }
 
     sessionGroups.forEach(group => {
-        group.orders.sort((first, second) => Number(first.orderId) - Number(second.orderId));
-        const allSessionOrders = group.sessionId == null
-            ? group.orders
-            : unpaidOrders.filter(order =>
-                Number(order.sessionId) === Number(group.sessionId)
-            );
 
-        orderList.appendChild(allSessionOrders.length > 1
-            ? createSessionOrderCard(group.sessionId, group.orders, allSessionOrders)
-            : createOrderCard(group.orders[0]));
+        group.orders.sort((first, second) =>
+            Number(first.orderId) - Number(second.orderId)
+        );
+
+        if (group.sessionId == null) {
+            orderList.appendChild(createOrderCard(group.orders[0]));
+            return;
+        }
+
+        const allSessionOrders = unpaidOrders.filter(order =>
+            Number(order.sessionId) === Number(group.sessionId)
+        );
+
+        orderList.appendChild(
+            createSessionOrderCard(
+                group.sessionId,
+                group.tableNumber,
+                group.orders,
+                allSessionOrders
+            )
+        );
+
     });
 
 }
@@ -1232,20 +1331,35 @@ async function loadOrders() {
         }
 
         allOrders = orders;
+
         paidSessionIds = new Set(
             payments
                 .filter(payment => payment.paymentStatus === 'COMPLETED')
                 .map(payment => Number(payment.sessionId))
         );
+
         try {
-            const [menusResponse, sessionsResponse, tablesResponse, employeeResponse] = await Promise.all([
+
+            const [
+                menusResponse,
+                sessionsResponse,
+                tablesResponse,
+                employeeResponse
+            ] = await Promise.all([
                 apiFetch('/menus/active'),
                 apiFetch('/dining-sessions'),
                 apiFetch('/dining-tables'),
                 apiFetch('/employees/me')
             ]);
 
-            if (![menusResponse, sessionsResponse, tablesResponse, employeeResponse].every(item => item.ok)) {
+            if (
+                ![
+                    menusResponse,
+                    sessionsResponse,
+                    tablesResponse,
+                    employeeResponse
+                ].every(item => item.ok)
+            ) {
                 throw new Error('無法載入建立訂單所需資料，請重新整理頁面。');
             }
 
@@ -1254,17 +1368,28 @@ async function loadOrders() {
                 sessionsResponse.json(),
                 tablesResponse.json()
             ]);
+
             const employee = await employeeResponse.json();
             currentEmployeeId = Number(employee.employeeId) || null;
+
             populateCreateOrderOptions();
+
         } catch (optionError) {
+
             console.error('Load create-order options error:', optionError);
+
             activeMenus = [];
             activeSessions = [];
             activeTables = [];
             currentEmployeeId = null;
+
             populateCreateOrderOptions();
-            showMessage(optionError.message || '無法載入建立訂單所需資料。', 'error');
+
+            showMessage(
+                optionError.message || '無法載入建立訂單所需資料。',
+                'error'
+            );
+
         }
 
         updateSummary();

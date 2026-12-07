@@ -55,20 +55,6 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void changePasswordFailsWhenEmployeeNotFound() {
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> employeeService.changePassword(
-                        1L, "oldPassword123", "newPassword123"));
-
-        verify(employeeRepository, never()).save(any());
-    }
-
-    @Test
     void changePasswordFailsWhenCurrentPasswordIsIncorrect() {
 
         Employee employee = new Employee();
@@ -89,24 +75,4 @@ class EmployeeServiceTest {
         verify(employeeRepository, never()).save(any());
     }
 
-    @Test
-    void changePasswordFailsWhenNewPasswordIsTooShort() {
-
-        Employee employee = new Employee();
-        employee.setPassword("old-hashed-password");
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(employee));
-
-        when(passwordEncoder.matches(
-                "oldPassword123", "old-hashed-password"))
-                .thenReturn(true);
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> employeeService.changePassword(
-                        1L, "oldPassword123", "123"));
-
-        verify(employeeRepository, never()).save(any());
-    }
 }

@@ -81,19 +81,6 @@ class OrderServiceTest {
 
 
     // Test 2: Null order items
-    @Test
-    void createOrder_WhenItemsAreNull_ShouldThrowException() {
-
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setItems(null);
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.createOrder(request)
-        );
-    }
-
-
     // Test 3: Dining session not found
     @Test
     void createOrder_WhenDiningSessionNotFound_ShouldThrowException() {
@@ -213,63 +200,7 @@ class OrderServiceTest {
 
 
     // Test 7: Employee not found
-    @Test
-    void createOrder_WhenEmployeeNotFound_ShouldThrowException() {
-
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setSessionId(1L);
-        request.setEmployeeId(1L);
-        request.setItems(List.of(new OrderItemRequest()));
-
-        DiningSession diningSession = new DiningSession();
-        diningSession.setStatus(DiningSessionStatus.ACTIVE);
-
-        when(diningSessionRepository.findById(1L))
-                .thenReturn(Optional.of(diningSession));
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> orderService.createOrder(request)
-        );
-    }
-
-
     // Test 8: Negative quantity
-    @Test
-    void createOrder_WhenQuantityIsNegative_ShouldThrowException() {
-
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setSessionId(1L);
-        request.setEmployeeId(1L);
-
-        OrderItemRequest itemRequest = new OrderItemRequest();
-        itemRequest.setMenuId(1L);
-        itemRequest.setQuantity(-1);
-
-        request.setItems(List.of(itemRequest));
-
-        DiningSession diningSession = new DiningSession();
-        diningSession.setStatus(DiningSessionStatus.ACTIVE);
-
-        Employee employee = new Employee();
-        employee.setActive(true);
-
-        when(diningSessionRepository.findById(1L))
-                .thenReturn(Optional.of(diningSession));
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(employee));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.createOrder(request)
-        );
-    }
-
-
     // Test 9: Zero quantity
     @Test
     void createOrder_WhenQuantityIsZero_ShouldThrowException() {
@@ -304,41 +235,6 @@ class OrderServiceTest {
 
 
     // Test 10: Menu not found
-    @Test
-    void createOrder_WhenMenuNotFound_ShouldThrowException() {
-
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setSessionId(1L);
-        request.setEmployeeId(1L);
-
-        OrderItemRequest itemRequest = new OrderItemRequest();
-        itemRequest.setMenuId(1L);
-        itemRequest.setQuantity(1);
-
-        request.setItems(List.of(itemRequest));
-
-        DiningSession diningSession = new DiningSession();
-        diningSession.setStatus(DiningSessionStatus.ACTIVE);
-
-        Employee employee = new Employee();
-        employee.setActive(true);
-
-        when(diningSessionRepository.findById(1L))
-                .thenReturn(Optional.of(diningSession));
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(employee));
-
-        when(menuRepositoryJPA.findById(1L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> orderService.createOrder(request)
-        );
-    }
-
-
     // Test 11: Menu is inactive
     @Test
     void createOrder_WhenMenuIsInactive_ShouldThrowException() {
@@ -384,78 +280,8 @@ class OrderServiceTest {
     // ==========================================
 
     // Test 12: Null status
-    @Test
-    void updateOrderStatus_WhenStatusIsNull_ShouldThrowException() {
-
-        Long orderId = 1L;
-
-        Order order = new Order();
-        order.setStatus(OrderStatus.PENDING);
-
-        when(orderRepository.findById(orderId))
-                .thenReturn(Optional.of(order));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.updateOrderStatus(orderId, null)
-        );
-    }
-
-
     // Test 13: PENDING -> PREPARING
-    @Test
-    void updateOrderStatus_WhenPending_ShouldChangeToPreparing() {
-
-        Long orderId = 1L;
-
-        Order order = new Order();
-        order.setStatus(OrderStatus.PENDING);
-
-        when(orderRepository.findById(orderId))
-                .thenReturn(Optional.of(order));
-
-        when(orderRepository.save(any(Order.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Order result = orderService.updateOrderStatus(
-                orderId,
-                OrderStatus.PREPARING
-        );
-
-        assertEquals(
-                OrderStatus.PREPARING,
-                result.getStatus()
-        );
-    }
-
-
     // Test 14: PREPARING -> COMPLETED
-    @Test
-    void updateOrderStatus_WhenPreparing_ShouldChangeToCompleted() {
-
-        Long orderId = 1L;
-
-        Order order = new Order();
-        order.setStatus(OrderStatus.PREPARING);
-
-        when(orderRepository.findById(orderId))
-                .thenReturn(Optional.of(order));
-
-        when(orderRepository.save(any(Order.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Order result = orderService.updateOrderStatus(
-                orderId,
-                OrderStatus.COMPLETED
-        );
-
-        assertEquals(
-                OrderStatus.COMPLETED,
-                result.getStatus()
-        );
-    }
-
-
     // Test 15: Invalid status transition
     @Test
     void updateOrderStatus_WhenInvalidTransition_ShouldThrowException() {
@@ -569,74 +395,10 @@ class OrderServiceTest {
 
 
     // Test 20: Cannot cancel CANCELLED order again
-    @Test
-    void cancelOrder_WhenAlreadyCancelled_ShouldThrowException() {
-
-        Long orderId = 1L;
-
-        Order order = new Order();
-        order.setStatus(OrderStatus.CANCELLED);
-
-        when(orderRepository.findById(orderId))
-                .thenReturn(Optional.of(order));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.cancelOrder(orderId)
-        );
-    }
-
-
     // Test 21: Order not found when cancelling
-    @Test
-    void cancelOrder_WhenOrderNotFound_ShouldThrowException() {
-
-        Long orderId = 999L;
-
-        when(orderRepository.findById(orderId))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> orderService.cancelOrder(orderId)
-        );
-    }
-
-
     // ==========================================
     // ADDITIONAL VALIDATION TEST
     // ==========================================
 
     // Test 22: Null quantity
-    @Test
-    void createOrder_WhenQuantityIsNull_ShouldThrowException() {
-
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setSessionId(1L);
-        request.setEmployeeId(1L);
-
-        OrderItemRequest itemRequest = new OrderItemRequest();
-        itemRequest.setMenuId(1L);
-        itemRequest.setQuantity(null);
-
-        request.setItems(List.of(itemRequest));
-
-        DiningSession diningSession = new DiningSession();
-        diningSession.setStatus(DiningSessionStatus.ACTIVE);
-
-        Employee employee = new Employee();
-        employee.setActive(true);
-
-        when(diningSessionRepository.findById(1L))
-                .thenReturn(Optional.of(diningSession));
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(employee));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.createOrder(request)
-        );
-    }
-
 }

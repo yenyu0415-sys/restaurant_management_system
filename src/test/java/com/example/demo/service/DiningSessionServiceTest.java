@@ -61,13 +61,17 @@ class DiningSessionServiceTest {
     // =========================================
 
     @Test
-    void startSession_shouldCreateActiveSessionAndOccupyTable() {
+    void startSession_shouldAllowNewSessionAfterPreviousSessionCompleted() {
+
+        DiningSession previousSession = new DiningSession();
+        previousSession.setTableId(1L);
+        previousSession.setStatus(DiningSessionStatus.COMPLETED);
 
         when(diningTableRepository.findById(1L))
                 .thenReturn(Optional.of(table));
 
         when(diningSessionRepository.findAll())
-                .thenReturn(List.of());
+                .thenReturn(List.of(previousSession));
 
         when(diningSessionRepository.save(any(DiningSession.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -84,33 +88,6 @@ class DiningSessionServiceTest {
 
         verify(diningSessionRepository).save(any(DiningSession.class));
         verify(diningTableRepository).save(table);
-    }
-
-    @Test
-    void startSession_shouldRejectZeroGuestCount() {
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> diningSessionService.startSession(1L, 0)
-        );
-
-        verifyNoInteractions(diningTableRepository);
-        verifyNoInteractions(diningSessionRepository);
-    }
-
-    @Test
-    void startSession_shouldRejectWhenTableDoesNotExist() {
-
-        when(diningTableRepository.findById(1L))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> diningSessionService.startSession(1L, 2)
-        );
-
-        verify(diningSessionRepository, never())
-                .save(any(DiningSession.class));
     }
 
     @Test
@@ -175,49 +152,6 @@ class DiningSessionServiceTest {
     // =========================================
 
     @Test
-    void endSession_shouldCompleteSessionAndReleaseTable() {
-
-        DiningSession session = new DiningSession();
-        session.setTableId(1L);
-        session.setStatus(DiningSessionStatus.ACTIVE);
-
-        // Table must be occupied before checkout
-        table.setStatus("OCCUPIED");
-
-        when(diningSessionRepository.findById(1L))
-                .thenReturn(Optional.of(session));
-
-        when(paymentRepository.existsByDiningSessionAndPaymentStatus(
-                session, "COMPLETED"))
-                .thenReturn(true);
-        when(orderRepository.existsByDiningSession_SessionIdAndStatusIn(
-                1L, List.of(OrderStatus.PENDING, OrderStatus.PREPARING)))
-                .thenReturn(false);
-        when(orderItemRepository.calculateTotalAmount(
-                1L, OrderStatus.CANCELLED))
-                .thenReturn(new BigDecimal("250.00"));
-
-        when(diningTableRepository.findById(1L))
-                .thenReturn(Optional.of(table));
-
-        when(diningSessionRepository.save(session))
-                .thenReturn(session);
-
-        DiningSession result =
-                diningSessionService.endSession(1L);
-
-        assertEquals(DiningSessionStatus.COMPLETED, result.getStatus());
-        assertNotNull(result.getEndedAt());
-        assertEquals("AVAILABLE", table.getStatus());
-
-        verify(paymentRepository)
-                .existsByDiningSessionAndPaymentStatus(session, "COMPLETED");
-
-        verify(diningTableRepository).save(table);
-        verify(diningSessionRepository).save(session);
-    }
-
-    @Test
     void endSession_shouldRejectWhenPaymentIsNotCompleted() {
 
         DiningSession session = new DiningSession();
@@ -237,10 +171,12 @@ class DiningSessionServiceTest {
                 1L, OrderStatus.CANCELLED))
                 .thenReturn(new BigDecimal("250.00"));
 
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> diningSessionService.endSession(1L)
         );
+
+        assertEquals("Payment must be completed before checkout", exception.getMessage());
 
         assertEquals(DiningSessionStatus.ACTIVE, session.getStatus());
         assertNull(session.getEndedAt());

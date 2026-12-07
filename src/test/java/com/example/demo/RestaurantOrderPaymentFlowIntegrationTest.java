@@ -3,6 +3,7 @@ package com.example.demo;
 import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.OrderItemRequest;
 import com.example.demo.entity.DiningSession;
+import com.example.demo.entity.DiningSessionStatus;
 import com.example.demo.entity.DiningTable;
 import com.example.demo.entity.Employee;
 import com.example.demo.entity.Menu;
@@ -30,6 +31,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -104,10 +106,28 @@ class RestaurantOrderPaymentFlowIntegrationTest {
         Payment payment = paymentService.createPayment(
                 session.getSessionId(), "CASH");
         assertNotNull(payment.getPaymentId());
-        assertEquals(new BigDecimal("550.00"), payment.getAmount());
         assertEquals(1L, paymentRepository.countByDiningSession(session));
+        Payment persistedPayment = paymentRepository.findById(payment.getPaymentId())
+                .orElseThrow();
+        assertEquals(new BigDecimal("550.00"), persistedPayment.getAmount());
+        assertEquals("CASH", persistedPayment.getPaymentMethod());
+        assertEquals("COMPLETED", persistedPayment.getPaymentStatus());
+        assertNotNull(persistedPayment.getPaidAt());
+        assertEquals(session.getSessionId(),
+                persistedPayment.getDiningSession().getSessionId());
+
+        DiningSession paidSession = diningSessionService
+                .getSessionById(session.getSessionId());
+        assertEquals(DiningSessionStatus.ACTIVE, paidSession.getStatus());
+        assertNull(paidSession.getEndedAt());
+        assertEquals("OCCUPIED", diningTableRepository
+                .findById(table.getTableId()).orElseThrow().getStatus());
 
         diningSessionService.endSession(session.getSessionId());
+        DiningSession completedSession = diningSessionService
+                .getSessionById(session.getSessionId());
+        assertEquals(DiningSessionStatus.COMPLETED, completedSession.getStatus());
+        assertNotNull(completedSession.getEndedAt());
         assertEquals("AVAILABLE", diningTableRepository
                 .findById(table.getTableId()).orElseThrow().getStatus());
     }

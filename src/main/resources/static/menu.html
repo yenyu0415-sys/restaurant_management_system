@@ -8,7 +8,7 @@
     <title>餐點管理｜餐廳管理系統</title>
 
     <link rel="stylesheet" href="/css/style.css?v=14">
-    <script src="/js/menu.js?v=5" defer></script>
+    <script src="/js/menu.js?v=6" defer></script>
 
     <style>
         /* ========================================
@@ -260,6 +260,16 @@
         .menu-action-option:focus-visible {
             outline: 2px solid var(--primary-orange);
             outline-offset: -2px;
+        }
+
+        /* Status badge and availability switch stay together in the Status column */
+        .menu-status-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            min-height: 30px;
+            white-space: nowrap;
         }
 
         /* Status switch */

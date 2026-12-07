@@ -1,4 +1,3 @@
-
 // ========================================
 // RESTAURANT MANAGEMENT SYSTEM
 // Menu Management - FINAL
@@ -29,10 +28,116 @@ const menuListMessage = document.getElementById("menuListMessage");
 const addMenuButton = document.getElementById("addMenuButton");
 
 // ========================================
+// ACTION ICON STYLES
+// CSS is injected automatically.
+// No need to modify menu.html or style.css.
+// ========================================
+
+(function injectMenuActionStyles() {
+
+    if (document.getElementById("menuActionIconStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "menuActionIconStyles";
+
+    style.textContent = `
+        .menu-table td.actions {
+            white-space: nowrap;
+        }
+
+        .menu-icon-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .menu-icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 38px;
+            min-height: 38px;
+            padding: 0;
+            border: 1px solid #E1E6EB;
+            border-radius: 12px;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition:
+                background .2s ease,
+                border-color .2s ease,
+                transform .2s ease,
+                box-shadow .2s ease;
+        }
+
+        .menu-icon-button svg {
+            display: block;
+        }
+
+        /* Edit - Navy Blue */
+
+        .edit-icon-button {
+            color: #355675;
+        }
+
+        .edit-icon-button:hover {
+            background: #EFF6FC;
+            border-color: #9BB8D0;
+            box-shadow: 0 2px 6px rgba(53, 86, 117, .12);
+            transform: translateY(-1px);
+        }
+
+        /* Delete - Red */
+
+        .delete-icon-button {
+            color: #DC2626;
+        }
+
+        .delete-icon-button:hover {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, .12);
+            transform: translateY(-1px);
+        }
+
+        .menu-icon-button:focus-visible {
+            outline: 2px solid #E87524;
+            outline-offset: 3px;
+        }
+
+        .menu-icon-button:active {
+            transform: scale(.96);
+        }
+
+        .menu-icon-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .menu-icon-actions {
+                gap: 7px;
+            }
+
+            .menu-icon-button {
+                width: 38px;
+                height: 36px;
+                min-height: 36px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+})();
+
+// ========================================
 // MESSAGE HELPER
 // ========================================
 
 function showMessage(element, message, type) {
+
     if (!element) return;
 
     element.textContent = message;
@@ -41,6 +146,7 @@ function showMessage(element, message, type) {
 }
 
 function hideMessage(element) {
+
     if (!element) return;
 
     element.textContent = "";
@@ -58,15 +164,37 @@ async function handleApiResponse(response) {
         let errorMessage = `HTTP Error: ${response.status}`;
 
         try {
-            const errorData = await response.json();
 
-            errorMessage =
-                errorData.message ||
-                errorData.error ||
-                errorMessage;
+            const responseText = await response.text();
+
+            if (responseText) {
+
+                try {
+
+                    const errorData = JSON.parse(responseText);
+
+                    if (typeof errorData === "string") {
+
+                        errorMessage = errorData;
+
+                    } else {
+
+                        errorMessage =
+                            errorData.message ||
+                            errorData.error ||
+                            errorMessage;
+                    }
+
+                } catch {
+
+                    // Backend may return a plain-text error message.
+                    errorMessage = responseText.trim() || errorMessage;
+
+                }
+            }
 
         } catch {
-            // Keep default error message.
+            // Keep the default HTTP error message.
         }
 
         throw new Error(errorMessage);
@@ -298,6 +426,7 @@ function getFilteredMenus() {
         : "all";
 
     // Custom category display order
+
     const categoryOrder = [
         "Rice",
         "Noodle",
@@ -310,6 +439,7 @@ function getFilteredMenus() {
     return allMenus
 
         // 1. Search and filter
+
         .filter(menu => {
 
             const name = String(menu.menuName || "").toLowerCase();
@@ -332,6 +462,7 @@ function getFilteredMenus() {
         })
 
         // 2. Sort by custom category order
+
         .sort((a, b) => {
 
             const categoryA = String(a.category || "");
@@ -353,6 +484,7 @@ function getFilteredMenus() {
             }
 
             // 3. Sort menu names inside each category
+
             return String(a.menuName || "")
                 .localeCompare(String(b.menuName || ""), "en");
         });
@@ -392,19 +524,27 @@ function renderMenus() {
         const row = document.createElement("tr");
 
         // Menu Name
+
         const nameCell = document.createElement("td");
         nameCell.textContent = menu.menuName || "-";
 
         // Category
+
         const categoryCell = document.createElement("td");
         categoryCell.textContent = menu.category || "-";
 
         // Price
+
         const priceCell = document.createElement("td");
         priceCell.textContent = formatPrice(menu.price);
 
-        // Status
+        // ========================================
+        // STATUS COLUMN
+        // Status badge + availability switch
+        // ========================================
+
         const statusCell = document.createElement("td");
+
         const statusBadge = document.createElement("span");
 
         statusBadge.className = menu.active
@@ -415,69 +555,130 @@ function renderMenus() {
             ? "啟用中"
             : "已停用";
 
-        statusCell.appendChild(statusBadge);
+        const statusGroup = document.createElement("div");
 
-        // Actions
+        statusGroup.className = "menu-status-group";
+
+        statusGroup.appendChild(statusBadge);
+
+        // ========================================
+        // ACTIONS COLUMN
+        // Pencil icon + Trash icon
+        // ========================================
+
         const actionCell = document.createElement("td");
+
         actionCell.className = "actions";
 
-        // Unified sliding action control
-        const actionSwitch = document.createElement("div");
+        const actionGroup = document.createElement("div");
 
-        actionSwitch.className = "menu-action-switch";
-        actionSwitch.setAttribute("role", "group");
+        actionGroup.className = "menu-icon-actions";
 
-        actionSwitch.setAttribute(
+        actionGroup.setAttribute("role", "group");
+
+        actionGroup.setAttribute(
             "aria-label",
             `餐點操作：${menu.menuName || ""}`
         );
 
-        const slider = document.createElement("span");
+        // ----------------------------------------
+        // EDIT BUTTON - PENCIL ICON
+        // ----------------------------------------
 
-        slider.className = "menu-action-slider";
-        slider.setAttribute("aria-hidden", "true");
-
-        // Edit option
         const editButton = document.createElement("button");
 
         editButton.type = "button";
-        editButton.className = "menu-action-option edit-option";
-        editButton.textContent = "編輯";
+
+        editButton.className =
+            "menu-icon-button edit-icon-button";
+
+        editButton.title = "編輯餐點";
+
+        editButton.setAttribute(
+            "aria-label",
+            `編輯餐點：${menu.menuName || ""}`
+        );
+
+        editButton.innerHTML = `
+            <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+            </svg>
+        `;
 
         editButton.addEventListener("click", () => {
-
-            actionSwitch.classList.remove("delete-selected");
-            actionSwitch.classList.add("edit-selected");
-
             editMenu(menu.id);
         });
 
-        // Permanent delete option
+        // ----------------------------------------
+        // DELETE BUTTON - TRASH CAN ICON
+        // ----------------------------------------
+
         const deleteButton = document.createElement("button");
 
         deleteButton.type = "button";
-        deleteButton.className = "menu-action-option delete-option";
-        deleteButton.textContent = "永久刪除";
+
+        deleteButton.className =
+            "menu-icon-button delete-icon-button";
+
+        deleteButton.title = "永久刪除餐點";
+
+        deleteButton.setAttribute(
+            "aria-label",
+            `永久刪除餐點：${menu.menuName || ""}`
+        );
+
+        deleteButton.innerHTML = `
+            <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="M19 6l-1 14H6L5 6"></path>
+                <path d="M10 11v5"></path>
+                <path d="M14 11v5"></path>
+            </svg>
+        `;
 
         deleteButton.addEventListener("click", () => {
-
-            actionSwitch.classList.remove("edit-selected");
-            actionSwitch.classList.add("delete-selected");
-
             permanentlyDeleteMenu(menu.id);
         });
 
-        actionSwitch.appendChild(slider);
-        actionSwitch.appendChild(editButton);
-        actionSwitch.appendChild(deleteButton);
+        actionGroup.appendChild(editButton);
+        actionGroup.appendChild(deleteButton);
 
-        actionCell.appendChild(actionSwitch);
+        actionCell.appendChild(actionGroup);
+        // ========================================
+        // AVAILABILITY SWITCH
+        // Display beside status badge
+        // ========================================
 
-        // Availability switch
         const statusSwitch = document.createElement("input");
 
         statusSwitch.type = "checkbox";
+
         statusSwitch.className = "menu-status-switch";
+
         statusSwitch.checked = menu.active === true;
 
         statusSwitch.setAttribute("role", "switch");
@@ -499,9 +700,16 @@ function renderMenus() {
         const switchLabel = document.createElement("label");
 
         switchLabel.className = "menu-status-control";
+
         switchLabel.appendChild(statusSwitch);
 
-        actionCell.appendChild(switchLabel);
+        statusGroup.appendChild(switchLabel);
+
+        statusCell.appendChild(statusGroup);
+
+        // ========================================
+        // APPEND TABLE CELLS
+        // ========================================
 
         row.appendChild(nameCell);
         row.appendChild(categoryCell);
@@ -589,7 +797,6 @@ if (menuForm) {
 
             await loadMenus();
 
-            // Hide success message after adding a menu
             hideMessage(menuFormMessage);
 
         } catch (error) {
@@ -733,7 +940,6 @@ async function permanentlyDeleteMenu(id) {
 
         await loadMenus();
 
-        // Hide success message after permanent deletion
         hideMessage(menuListMessage);
 
     } catch (error) {

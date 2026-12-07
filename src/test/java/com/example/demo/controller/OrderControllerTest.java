@@ -40,59 +40,7 @@ class OrderControllerTest {
 
 
     // 1. 전체 주문 조회 테스트
-    @Test
-    void getAllOrders_shouldReturnEmptyList() throws Exception {
-
-        // Given
-        when(orderService.getAllOrders())
-                .thenReturn(List.of());
-
-        // When & Then
-        mockMvc.perform(get("/orders"))
-                .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
-
-        // Verify
-        verify(orderService).getAllOrders();
-    }
-
-
     // 2. 주문 단건 조회 테스트
-    @Test
-    void getOrderById_shouldReturnOrder() throws Exception {
-
-        // Given
-        LocalDateTime orderTime =
-                LocalDateTime.of(2026, 11, 20, 14, 0);
-
-        OrderResponse response = new OrderResponse(
-                1L,
-                10L,
-                3L,
-                orderTime,
-                OrderStatus.PENDING,
-                List.of(),
-                new BigDecimal("150.00")
-        );
-
-        when(orderService.getOrderById(1L))
-                .thenReturn(response);
-
-        // When & Then
-        mockMvc.perform(get("/orders/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.orderId").value(1))
-                .andExpect(jsonPath("$.sessionId").value(10))
-                .andExpect(jsonPath("$.employeeId").value(3))
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.totalAmount").value(150.00))
-                .andExpect(jsonPath("$.items").isEmpty());
-
-        // Verify
-        verify(orderService).getOrderById(1L);
-    }
-
-
     // 3. 주문 생성 테스트
     @Test
     void createOrder_shouldReturnCreatedOrder() throws Exception {

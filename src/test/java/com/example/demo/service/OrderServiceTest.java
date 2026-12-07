@@ -11,6 +11,8 @@ import com.example.demo.entity.Menu;
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderStatus;
 
+import com.example.demo.exception.ResourceNotFoundException;
+
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.DiningSessionRepository;
@@ -61,7 +63,6 @@ class OrderServiceTest {
     @InjectMocks
     private OrderService orderService;
 
-
     // ==========================================
     // CREATE ORDER TESTS
     // ==========================================
@@ -78,7 +79,6 @@ class OrderServiceTest {
                 () -> orderService.createOrder(request)
         );
     }
-
 
     // Test 2: Null order items
     // Test 3: Dining session not found
@@ -99,11 +99,10 @@ class OrderServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                RuntimeException.class,
+                ResourceNotFoundException.class,
                 () -> orderService.createOrder(request)
         );
     }
-
 
     // Test 4: Dining session is completed
     @Test
@@ -131,7 +130,6 @@ class OrderServiceTest {
                 () -> orderService.createOrder(request)
         );
     }
-
 
     // Test 5: Payment already completed
     @Test
@@ -170,7 +168,6 @@ class OrderServiceTest {
         verify(orderRepository, never()).save(any(Order.class));
     }
 
-
     // Test 6: Employee is inactive
     @Test
     void createOrder_WhenEmployeeIsInactive_ShouldThrowException() {
@@ -198,8 +195,37 @@ class OrderServiceTest {
         );
     }
 
-
     // Test 7: Employee not found
+    @Test
+    void createOrder_WhenEmployeeNotFound_ShouldThrowException() {
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setSessionId(1L);
+        request.setEmployeeId(999L);
+
+        OrderItemRequest item = new OrderItemRequest();
+        item.setMenuId(1L);
+        item.setQuantity(1);
+
+        request.setItems(List.of(item));
+
+        DiningSession diningSession = new DiningSession();
+        diningSession.setStatus(DiningSessionStatus.ACTIVE);
+
+        when(diningSessionRepository.findById(1L))
+                .thenReturn(Optional.of(diningSession));
+
+        when(employeeRepository.findById(999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.createOrder(request)
+        );
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
     // Test 8: Negative quantity
     // Test 9: Zero quantity
     @Test
@@ -233,8 +259,41 @@ class OrderServiceTest {
         );
     }
 
-
     // Test 10: Menu not found
+    @Test
+    void createOrder_WhenMenuNotFound_ShouldThrowException() {
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setSessionId(1L);
+        request.setEmployeeId(1L);
+
+        OrderItemRequest itemRequest = new OrderItemRequest();
+        itemRequest.setMenuId(999L);
+        itemRequest.setQuantity(1);
+
+        request.setItems(List.of(itemRequest));
+
+        DiningSession diningSession = new DiningSession();
+        diningSession.setStatus(DiningSessionStatus.ACTIVE);
+
+        Employee employee = new Employee();
+        employee.setActive(true);
+
+        when(diningSessionRepository.findById(1L))
+                .thenReturn(Optional.of(diningSession));
+
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(menuRepositoryJPA.findById(999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.createOrder(request)
+        );
+    }
+
     // Test 11: Menu is inactive
     @Test
     void createOrder_WhenMenuIsInactive_ShouldThrowException() {
@@ -274,7 +333,6 @@ class OrderServiceTest {
         );
     }
 
-
     // ==========================================
     // UPDATE ORDER STATUS TESTS
     // ==========================================
@@ -303,7 +361,6 @@ class OrderServiceTest {
         );
     }
 
-
     // Test 16: Order not found
     @Test
     void updateOrderStatus_WhenOrderNotFound_ShouldThrowException() {
@@ -314,14 +371,13 @@ class OrderServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                RuntimeException.class,
+                ResourceNotFoundException.class,
                 () -> orderService.updateOrderStatus(
                         orderId,
                         OrderStatus.PREPARING
                 )
         );
     }
-
 
     // ==========================================
     // CANCEL ORDER TESTS
@@ -350,7 +406,6 @@ class OrderServiceTest {
         );
     }
 
-
     // Test 18: Cancel PREPARING order
     @Test
     void cancelOrder_WhenPreparing_ShouldChangeToCancelled() {
@@ -374,7 +429,6 @@ class OrderServiceTest {
         );
     }
 
-
     // Test 19: Cannot cancel COMPLETED order
     @Test
     void cancelOrder_WhenCompleted_ShouldThrowException() {
@@ -392,7 +446,6 @@ class OrderServiceTest {
                 () -> orderService.cancelOrder(orderId)
         );
     }
-
 
     // Test 20: Cannot cancel CANCELLED order again
     // Test 21: Order not found when cancelling

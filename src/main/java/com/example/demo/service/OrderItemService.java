@@ -7,10 +7,10 @@ import com.example.demo.entity.OrderStatus;
 import com.example.demo.entity.Menu;
 import com.example.demo.repository.MenuRepositoryJPA;
 import com.example.demo.dto.OrderItemRequest;
-
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.PaymentRepository;
+import com.example.demo.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,27 +41,40 @@ public class OrderItemService {
     @Transactional
     public OrderItem addOrderItem(Long orderId, OrderItemRequest request) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
-        if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.PREPARING) {
-            throw new IllegalArgumentException("Only PENDING or PREPARING orders can be modified");
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found: " + orderId));
+
+        if (order.getStatus() != OrderStatus.PENDING
+                && order.getStatus() != OrderStatus.PREPARING) {
+            throw new IllegalArgumentException(
+                    "Only PENDING or PREPARING orders can be modified");
         }
+
         if (paymentRepository.existsByDiningSession(order.getDiningSession())) {
             throw new IllegalArgumentException("Paid orders cannot be modified");
         }
+
         if (request.getQuantity() == null || request.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than zero");
         }
+
         Menu menu = menuRepository.findById(request.getMenuId())
-                .orElseThrow(() -> new RuntimeException("Menu not found: " + request.getMenuId()));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Menu not found: " + request.getMenuId()));
+
         if (!menu.isActive()) {
-            throw new IllegalArgumentException("Menu is inactive: " + menu.getMenuName());
+            throw new IllegalArgumentException(
+                    "Menu is inactive: " + menu.getMenuName());
         }
+
         OrderItem item = new OrderItem();
         item.setOrder(order);
         item.setMenu(menu);
         item.setQuantity(request.getQuantity());
         item.setCancelledQuantity(0);
         item.setUnitPrice(BigDecimal.valueOf(menu.getPrice()));
+
         return orderItemRepository.save(item);
     }
 
@@ -117,10 +130,9 @@ public class OrderItemService {
 
     // Get Order Item By ID
     public OrderItem getOrderItemById(Long id) {
-
         return orderItemRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "OrderItem not found: " + id));
     }
 
@@ -133,14 +145,12 @@ public class OrderItemService {
 
         if (order.getStatus() != OrderStatus.PENDING
                 && order.getStatus() != OrderStatus.PREPARING) {
-
             throw new IllegalArgumentException(
                     "Only PENDING or PREPARING order items can be deleted");
         }
 
         if (paymentRepository.existsByDiningSession(
                 order.getDiningSession())) {
-
             throw new IllegalArgumentException(
                     "Paid order items cannot be deleted");
         }
@@ -160,7 +170,6 @@ public class OrderItemService {
             Integer cancelQuantity) {
 
         if (cancelQuantity == null || cancelQuantity <= 0) {
-
             throw new IllegalArgumentException(
                     "Cancel quantity must be greater than zero");
         }
@@ -170,14 +179,12 @@ public class OrderItemService {
 
         if (order.getStatus() != OrderStatus.PENDING
                 && order.getStatus() != OrderStatus.PREPARING) {
-
             throw new IllegalArgumentException(
                     "Only PENDING or PREPARING orders can be modified");
         }
 
         if (paymentRepository.existsByDiningSession(
                 order.getDiningSession())) {
-
             throw new IllegalArgumentException(
                     "Paid orders cannot be cancelled");
         }
@@ -185,7 +192,6 @@ public class OrderItemService {
         int remaining = orderItem.getRemainingQuantity();
 
         if (cancelQuantity > remaining) {
-
             throw new IllegalArgumentException(
                     "Cancel quantity exceeds remaining quantity");
         }
@@ -198,20 +204,17 @@ public class OrderItemService {
 
     // Calculate Total Amount
     public BigDecimal getTotalAmount(Long sessionId) {
-
         return orderItemRepository.calculateTotalAmount(
                 sessionId,
-                OrderStatus.CANCELLED
-        );
+                OrderStatus.CANCELLED);
     }
 
     // Get Order By ID
     @Transactional(readOnly = true)
     public Order getOrderById(Long orderId) {
-
         return orderRepository.findById(orderId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Order not found: " + orderId));
     }
 }

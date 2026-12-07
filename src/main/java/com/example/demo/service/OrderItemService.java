@@ -118,11 +118,6 @@ public class OrderItemService {
         return orderItemRepository.save(orderItem);
     }
 
-    // Save Order Item
-    public OrderItem saveOrderItem(OrderItem orderItem) {
-        return orderItemRepository.save(orderItem);
-    }
-
     // Get All Order Items
     public List<OrderItem> getAllOrderItems() {
         return orderItemRepository.findAll();

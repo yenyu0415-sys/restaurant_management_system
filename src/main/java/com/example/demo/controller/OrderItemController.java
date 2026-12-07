@@ -28,11 +28,6 @@ public class OrderItemController {
         return orderItemService.getOrderItemById(id);
     }
 
-    @PostMapping
-    public OrderItem saveOrderItem(@RequestBody OrderItem orderItem) {
-        return orderItemService.saveOrderItem(orderItem);
-    }
-
     @DeleteMapping("/{id}")
     public void deleteOrderItem(@PathVariable Long id) {
         orderItemService.deleteOrderItem(id);

@@ -8,6 +8,8 @@ import com.example.demo.dto.OrderResponse;
 
 import com.example.demo.entity.*;
 
+import com.example.demo.exception.ResourceNotFoundException;
+
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.DiningSessionRepository;
@@ -79,7 +81,7 @@ public class OrderService {
 
         return orderRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Order not found: " + id));
+                        new ResourceNotFoundException("Order not found: " + id));
     }
 
     // Get Orders By Dining Session ID
@@ -186,7 +188,7 @@ public class OrderService {
         DiningSession diningSession =
                 diningSessionRepository.findById(request.getSessionId())
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Dining session not found"));
 
         // Check Active Session
@@ -211,7 +213,7 @@ public class OrderService {
         Employee employee =
                 employeeRepository.findById(request.getEmployeeId())
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Employee not found"));
 
         // Check Active Employee
@@ -247,7 +249,7 @@ public class OrderService {
             Menu menu = menuRepositoryJPA
                     .findById(itemRequest.getMenuId())
                     .orElseThrow(() ->
-                            new RuntimeException("Menu not found"));
+                            new ResourceNotFoundException("Menu not found"));
 
             // Check Active Menu
             if (!menu.isActive()) {

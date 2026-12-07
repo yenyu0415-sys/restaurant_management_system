@@ -1,3 +1,4 @@
+
 package com.example.demo.service;
 
 import com.example.demo.dto.PaymentResponse;
@@ -6,6 +7,7 @@ import com.example.demo.entity.DiningSession;
 import com.example.demo.entity.DiningTable;
 import com.example.demo.entity.DiningSessionStatus;
 import com.example.demo.entity.OrderStatus;
+import com.example.demo.exception.ResourceNotFoundException;
 
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.OrderItemRepository;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class PaymentService {
@@ -68,8 +71,8 @@ public class PaymentService {
         DiningSession diningSession =
                 diningSessionRepository.findById(sessionId)
                         .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Dining session not found"));
+                                new ResourceNotFoundException(
+                                        "Dining session not found: " + sessionId));
 
         // 2. Check Duplicate Payment
         if (paymentRepository.existsByDiningSession(diningSession)) {
@@ -89,7 +92,7 @@ public class PaymentService {
                     "Invalid payment method");
         }
 
-        paymentMethod = paymentMethod.trim().toUpperCase();
+        paymentMethod = paymentMethod.trim().toUpperCase(Locale.ROOT);
 
         if (!"CASH".equals(paymentMethod)
                 && !"CARD".equals(paymentMethod)
@@ -132,8 +135,8 @@ public class PaymentService {
         DiningTable diningTable =
                 diningTableRepository.findById(diningSession.getTableId())
                         .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Dining table not found"));
+                                new ResourceNotFoundException(
+                                        "Dining table not found: " + diningSession.getTableId()));
 
         // 8. Check Dining Table Status
         if (!"OCCUPIED".equals(diningTable.getStatus())) {

@@ -1,3 +1,4 @@
+
 package com.example.demo;
 
 import com.example.demo.entity.DiningSessionStatus;
@@ -23,7 +24,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -74,7 +74,7 @@ class PaymentServiceTest {
         );
 
         assertEquals(
-                "Dining session not found",
+                "Dining session not found: 999",
                 exception.getMessage()
         );
 

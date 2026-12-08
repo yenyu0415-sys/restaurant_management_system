@@ -1,118 +1,146 @@
 # Restaurant Management System
+### Java Backend Portfolio｜Junior Java Backend Engineer
 
-Java 17 與 Spring Boot 餐廳管理系統作品集，聚焦餐廳日常營運、後端商業邏輯與前後端整合，適合作為 Junior Java Backend Engineer 作品展示。
+**技術核心：Java 17 · Spring Boot · Spring Security · Spring Data JPA · MySQL**
 
-## 1. 專案概覽與功能
+---
 
-本系統模擬餐廳日常營運流程，涵蓋六項核心功能：
+# 01. 專案介紹｜Project Overview
 
-- **員工登入與安全性**：使用 Spring Security 實作 Session 登入、身分驗證及 CSRF 防護。
-- **餐點管理**：支援餐點新增、查詢、修改、啟用、停用及永久刪除。
-- **桌位與用餐時段**：管理桌位狀態及用餐時段，付款後由員工確認結束用餐並釋放桌位。
-- **訂單管理**：建立訂單、追加餐點、修改數量、取消餐點及管理訂單狀態。
-- **付款管理**：計算應付金額、登記付款及防止重複付款。
-- **未付款帳單**：記錄顧客離席但尚未付款的情況，並支援後續補登付款。
+## 專案目的與開發方向
 
-另提供營運儀表板，方便員工進入主要管理頁面。
+本專案是一套以實際餐廳營運流程為基礎所開發的管理系統，主要目標是透過 Java 與 Spring Boot，將餐廳日常作業轉化為具備資料管理、業務邏輯及狀態控制的後端系統。
 
-**主要營運流程：**
+開發過程結合實際餐飲現場經驗，將員工操作、桌位管理、訂單處理、付款及未付款帳單等情境轉化為系統功能。
 
-員工登入 → 開始用餐 → 建立及處理訂單 → 完成付款或記錄未付款帳單 → 確認結束用餐 → 釋放桌位。
+本專案著重於 **Backend 商業邏輯、資料庫關聯設計、交易一致性及前後端整合**，作為轉職 Junior Java Backend Engineer 的實作作品。
 
-## 2. 技術堆疊
+## 核心功能｜Core Features
 
-| 類別 | 技術 |
+| 功能模組 | 實作內容 |
 |---|---|
-| 語言與框架 | Java 17、Spring Boot 4.1.1 |
-| Web 與安全性 | Spring MVC、Spring Security |
-| 資料存取 | Spring Data JPA、Hibernate、MySQL |
-| 前端 | HTML5、CSS3、Vanilla JavaScript |
-| 資料驗證 | Jakarta Bean Validation |
-| 測試 | JUnit 5、Mockito、H2 |
-| 建置工具 | Maven Wrapper |
+| 員工登入 | Session 身分驗證、Spring Security、CSRF 防護 |
+| 餐點管理 | 新增、查詢、修改、啟用、停用及刪除 |
+| 桌位管理 | 桌位狀態及使用狀態管理 |
+| 用餐時段 | 開始、結束用餐及桌位狀態轉換 |
+| 訂單管理 | 建立訂單、追加餐點、修改數量及狀態管理 |
+| 付款管理 | 金額計算、付款紀錄及重複付款防護 |
+| 未付款帳單 | 保留未付款紀錄、釋放桌位及後續補登付款 |
 
-## 3. 技術實作
+## 系統主要營運流程
 
-- **OOP 與 Layered Architecture**：使用物件導向設計及分層架構，分離 API、商業邏輯與資料存取。
-- **RESTful API 與 DTO**：透過 RESTful API 處理 HTTP 請求，並依據功能需求使用 DTO 封裝資料。
-- **Spring Data JPA**：管理 Entity、資料查詢及 MySQL 資料持久化。
-- **Spring Security**：保護登入狀態及異動請求，並實作 CSRF 防護。
-- **Exception Handling**：統一處理資源查找錯誤及業務驗證失敗。
-- **Transaction Management**：使用 `@Transactional` 維護多步驟資料操作的一致性。
-- **Automated Testing**：使用 JUnit 5、Mockito 與 H2 測試服務、控制器及核心業務流程。
+**員工登入 → 開始用餐 → 建立訂單 → 追加餐點 → 付款或記錄未付款帳單 → 結束用餐 → 釋放桌位**
 
-**系統架構：**
+### 特殊業務邏輯：未付款帳單
 
-`Browser (HTML/CSS/JavaScript) → Spring Security → Controller → Service → Repository (Spring Data JPA) → MySQL`
+針對顧客離席但尚未付款的情境，設計獨立的未付款帳單管理流程：
 
-自動化測試使用隔離的 H2 資料庫，與 MySQL 開發環境分離。
+- 將未付款紀錄移入未付款帳單。
+- 保留原有未付款資料。
+- 釋放桌位，讓下一組顧客可以使用。
+- 營業結束時由員工確認及處理未付款紀錄。
+- 避免未付款金額重複計入正常付款紀錄。
 
-## 4. 本機執行
+此設計結合實際餐廳營運需求，兼顧桌位使用效率與帳務資料管理。
 
-**環境需求：** Java 17、MySQL、Git。以下命令適用於 Windows PowerShell。
+---
 
-**1. 複製專案並進入目錄**
+# 02. 技術實作｜Technical Implementation
 
-```powershell
-git clone https://github.com/yenyu0415-sys/restaurant_management_system.git
-Set-Location restaurant_management_system
-```
+## 技術堆疊｜Technology Stack
 
-**2. 建立 MySQL 開發資料庫**
+| 技術分類 | 使用技術 |
+|---|---|
+| Programming Language | Java 17 |
+| Backend Framework | Spring Boot 4.1.1 |
+| Web Framework | Spring MVC |
+| Security | Spring Security |
+| ORM / Persistence | Spring Data JPA、Hibernate |
+| Database | MySQL |
+| Frontend | HTML5、CSS3、Vanilla JavaScript |
+| Validation | Jakarta Bean Validation |
+| Testing | JUnit 5、Mockito、H2 |
+| Build Tool | Maven Wrapper |
 
-```sql
-CREATE DATABASE restaurant_management_system;
-```
+## Backend 核心實作
 
-**3. 複製開發設定範本**
+**1. Object-Oriented Programming & Layered Architecture**
 
-```powershell
-Copy-Item src/main/resources/application-dev.example.properties src/main/resources/application-dev.properties
-```
+採用物件導向設計及分層架構，將 Controller、Service、Repository 的職責分離，提高程式碼的可讀性及維護性。
 
-**4. 設定資料庫環境變數**
+**2. RESTful API & DTO**
 
-```powershell
-$env:DB_USERNAME = "root"
-$env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
-```
+使用 RESTful API 處理前後端 HTTP 請求，透過 DTO 管理請求及回應資料，避免直接暴露 Entity 結構。
 
-請將 `YOUR_MYSQL_PASSWORD` 替換成自己本機 MySQL 的實際密碼。環境變數僅適用於目前的 PowerShell 工作階段，開啟新視窗後需要重新設定。
+**3. Spring Data JPA & MySQL**
 
-請勿將真實資料庫密碼或 `application-dev.properties` 提交至 GitHub。
+使用 JPA 管理 Entity 與資料庫關聯，透過 Repository 執行資料查詢及持久化操作。
 
-**5. 啟動應用程式**
+**4. Spring Security**
 
-```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
-```
+實作員工 Session 登入、身分驗證及 CSRF 防護，保護系統操作。
 
-登入頁面：[http://localhost:8080/login.html](http://localhost:8080/login.html)
+**5. Exception Handling & Validation**
 
-## 5. 測試
+使用統一例外處理及 Bean Validation，處理資源不存在、輸入資料錯誤及業務規則驗證。
 
-開發環境使用 MySQL，自動化測試使用隔離的 H2 資料庫，避免測試操作影響開發資料。
+**6. Transaction Management**
 
-測試涵蓋以下範圍：
+使用 `@Transactional` 管理多步驟資料操作，維持訂單、付款及桌位狀態之間的資料一致性。
+
+## 系統架構｜System Architecture
+
+`Browser (HTML / CSS / JavaScript)`
+
+↓
+
+`Spring Security`
+
+↓
+
+`Controller → Service → Repository`
+
+↓
+
+`Spring Data JPA / Hibernate`
+
+↓
+
+`MySQL`
+
+## 自動化測試｜Automated Testing
+
+開發環境使用 MySQL，自動化測試使用獨立的 H2 測試資料庫，將測試環境與開發環境分離，避免測試操作影響開發資料。
+
+測試範圍包含：
 
 - Service 與 Controller 測試
 - 訂單及訂單明細管理
 - 付款驗證與重複付款防護
-- 付款失敗情境與資料狀態檢查
 - 未付款帳單管理
 - 用餐時段與桌位狀態轉換
-- Spring Security 登入、Session 與 CSRF 驗證
+- Spring Security Session 與 CSRF 驗證
 
-**Windows PowerShell 執行完整測試：**
+**最近一次完整測試紀錄：**
 
-```powershell
-.\mvnw.cmd test
-```
+| 測試項目 | 結果 |
+|---|---:|
+| Tests Run | 78 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Build | SUCCESS |
 
-**最近一次完整測試結果：**
+## 專案開發成果｜Project Highlights
 
-- Tests run: 78
-- Failures: 0
-- Errors: 0
-- Skipped: 0
-- Build: SUCCESS
+透過本專案，實際應用 Java、Spring Boot、Spring Security、JPA、MySQL 等技術，完成從資料庫設計、API 開發、商業邏輯處理到前後端整合的實作流程。
+
+開發過程中特別重視資料關聯、交易管理、例外處理及實際營運情境，累積完整的 Java Backend 專案開發經驗。
+
+**GitHub Repository**
+
+https://github.com/yenyu0415-sys/restaurant_management_system
+
+**求職目標：Junior Java Backend Engineer**
+
+Taipei, Taiwan

@@ -1,4 +1,5 @@
 # Restaurant Management System
+
 ### Java Backend Portfolio｜Junior Java Backend Engineer
 
 **技術核心：Java 17 · Spring Boot · Spring Security · Spring Data JPA · MySQL**
@@ -21,7 +22,7 @@
 |---|---|
 | 員工登入 | Session 身分驗證、Spring Security、CSRF 防護 |
 | 餐點管理 | 新增、查詢、修改、啟用、停用及刪除 |
-| 桌位管理 | 桌位狀態及使用狀態管理 |
+| 桌位管理 | 桌位資料查詢及使用狀態管理 |
 | 用餐時段 | 開始、結束用餐及桌位狀態轉換 |
 | 訂單管理 | 建立訂單、追加餐點、修改數量及狀態管理 |
 | 付款管理 | 金額計算、付款紀錄及重複付款防護 |
@@ -70,7 +71,7 @@
 
 **2. RESTful API & DTO**
 
-使用 RESTful API 處理前後端 HTTP 請求，透過 DTO 管理請求及回應資料，避免直接暴露 Entity 結構。
+使用 RESTful API 處理前後端 HTTP 請求，透過 DTO 管理部分請求及回應資料，依不同 API 的需求設計回應結構。
 
 **3. Spring Data JPA & MySQL**
 
@@ -82,7 +83,7 @@
 
 **5. Exception Handling & Validation**
 
-使用統一例外處理及 Bean Validation，處理資源不存在、輸入資料錯誤及業務規則驗證。
+使用 GlobalExceptionHandler 處理指定的業務例外及資源錯誤，並透過 Bean Validation 驗證部分 API 請求資料。
 
 **6. Transaction Management**
 
@@ -90,23 +91,23 @@
 
 ## 系統架構｜System Architecture
 
-`Browser (HTML / CSS / JavaScript)`
+```text
+Browser (HTML / CSS / JavaScript)
+              |
+              v
+       Spring Security
+              |
+              v
+Controller → Service → Repository
+              |
+              v
+Spring Data JPA / Hibernate
+              |
+              v
+            MySQL
+```
 
-↓
-
-`Spring Security`
-
-↓
-
-`Controller → Service → Repository`
-
-↓
-
-`Spring Data JPA / Hibernate`
-
-↓
-
-`MySQL`
+核心 API 的端點、參數、範例與認證／CSRF 說明，請參考 [API 參考文件](docs/api-reference.md)。
 
 ## 自動化測試｜Automated Testing
 
@@ -121,21 +122,31 @@
 - 用餐時段與桌位狀態轉換
 - Spring Security Session 與 CSRF 驗證
 
-**最近一次完整測試紀錄：**
+**既有 Surefire XML 報告彙總（21 份報告，非單次 Maven 執行）：**
 
-| 測試項目 | 結果 |
+| 測試項目 | 彙總結果 |
 |---|---:|
-| Tests Run | 78 |
+| Tests | 88 |
 | Failures | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Build | SUCCESS |
 
-## 專案開發成果｜Project Highlights
+此彙總包含 3 個臨時測試；排除後為 85 次測試。詳細測試項目與畫面證據請參考 [測試證據文件](docs/test-evidence.md)。
+
+---
+
+# 03. 專案開發成果｜Project Highlights
 
 透過本專案，實際應用 Java、Spring Boot、Spring Security、JPA、MySQL 等技術，完成從資料庫設計、API 開發、商業邏輯處理到前後端整合的實作流程。
 
-開發過程中特別重視資料關聯、交易管理、例外處理及實際營運情境，累積完整的 Java Backend 專案開發經驗。
+開發過程中特別重視資料關聯、交易管理、例外處理及實際營運情境，將現場工作經驗轉化為系統需求與 Backend 程式實作。
+
+**技術文件｜Technical Documentation**
+
+- [Backend Architecture](docs/backend-architecture.md)
+- [Database ERD](docs/database-erd.md)
+- [API Reference](docs/api-reference.md)
+- [Test Evidence](docs/test-evidence.md)
 
 **GitHub Repository**
 

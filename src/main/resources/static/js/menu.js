@@ -1,3 +1,4 @@
+
 // ========================================
 // RESTAURANT MANAGEMENT SYSTEM
 // Menu Management - FINAL
@@ -43,6 +44,17 @@ const addMenuButton = document.getElementById("addMenuButton");
     style.textContent = `
         .menu-table td.actions {
             white-space: nowrap;
+        }
+
+        /* Category heading rows added to the existing menu table */
+        .menu-table .menu-category-heading td {
+            padding: 13px 16px;
+            background: #FFF4E8;
+            color: #C65A12;
+            font-size: 14px;
+            font-weight: 800;
+            border-top: 1px solid #F3DCCB;
+            border-bottom: 1px solid #F3DCCB;
         }
 
         .menu-icon-actions {
@@ -492,6 +504,8 @@ function getFilteredMenus() {
 
 // ========================================
 // RENDER MENUS
+// Existing menu actions and table columns are preserved.
+// Category heading rows are added between menu groups.
 // ========================================
 
 function renderMenus() {
@@ -519,7 +533,30 @@ function renderMenus() {
         return;
     }
 
+    let currentCategory = null;
+
     filteredMenus.forEach(menu => {
+
+        const categoryName =
+            String(menu.category || "").trim() || "未分類";
+
+        // Add one heading row whenever the category changes.
+        // getFilteredMenus() already sorts menus by category,
+        // so existing category order and menu sorting stay unchanged.
+        if (categoryName !== currentCategory) {
+
+            const categoryRow = document.createElement("tr");
+            categoryRow.className = "menu-category-heading";
+
+            const categoryHeadingCell = document.createElement("td");
+            categoryHeadingCell.colSpan = 5;
+            categoryHeadingCell.textContent = categoryName;
+
+            categoryRow.appendChild(categoryHeadingCell);
+            menuTableBody.appendChild(categoryRow);
+
+            currentCategory = categoryName;
+        }
 
         const row = document.createElement("tr");
 
@@ -528,7 +565,7 @@ function renderMenus() {
         const nameCell = document.createElement("td");
         nameCell.textContent = menu.menuName || "-";
 
-        // Category
+        // Category (existing column retained)
 
         const categoryCell = document.createElement("td");
         categoryCell.textContent = menu.category || "-";
@@ -668,6 +705,7 @@ function renderMenus() {
         actionGroup.appendChild(deleteButton);
 
         actionCell.appendChild(actionGroup);
+
         // ========================================
         // AVAILABILITY SWITCH
         // Display beside status badge
@@ -708,7 +746,7 @@ function renderMenus() {
         statusCell.appendChild(statusGroup);
 
         // ========================================
-        // APPEND TABLE CELLS
+        // APPEND EXISTING TABLE CELLS
         // ========================================
 
         row.appendChild(nameCell);

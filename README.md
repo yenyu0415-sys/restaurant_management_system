@@ -195,6 +195,7 @@ Spring Data JPA / Hibernate
 - [Database ERD — 資料表與關聯](docs/database-erd.md)
 - [API Reference — 端點與範例](docs/api-reference.md)
 - [Test Evidence — 歷史測試截圖與報告彙總](docs/test-evidence.md)
+- [Security Audit — Gitleaks 歷史參照掃描紀錄](docs/security-audit.md)
 
 **GitHub Repository**
 
